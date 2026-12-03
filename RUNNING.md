@@ -6,6 +6,8 @@
 
 ## 1. 환경과 검증 범위
 
+**부별 커널 프로젝트 실습(현재 04·09·12·16·20·24·27회차)**은 [projects/README.md](projects/README.md)를 따른다. `python3 scripts/practice.py prepare e-dup2`로 편집용 사본을 만들고, `build e-dup2`·`run e-dup2`·`verify e-dup2 --work`로 빌드·실행·완료 검사한다. 참고본의 자동 실행은 Docker QEMU를 사용하므로 호스트 창 없이 `python3 scripts/practice.py verify e-dup2`로 재현할 수 있다. 원본 lab·src·디스크는 보존된다.
+
 | 호스트 환경 | 명령을 입력할 곳 | 실행 도구 | 재빌드 도구 | 검증 상태 |
 |---|---|---|---|---|
 | Windows 11 x86-64 | WSL2 Ubuntu 터미널 | WSL의 QEMU + WSLg 창 | Windows Docker Desktop의 WSL 연동 | 절차 작성, 실기 미검증 |
@@ -317,3 +319,13 @@ set substitute-path /work /home/YOUR_USER/lectures/nucleus-antiquus/lab
 | `Address already in use`로 디버깅 실패 | 기존 디버깅 QEMU가 1234 포트를 사용 중인지 확인하고 종료 |
 
 설치 안내의 공식 문서 확인일: 2026-09-13. OS별 실기 검증 상태는 문서 첫 표를 기준으로 한다.
+
+## 11. 선택 사항: 브라우저 웹 실행기 (v86)
+
+QEMU 설치 없이 브라우저에서 같은 이미지로 부팅해 볼 수 있는 웹 실행기가 있다. 강의 회차(01~27)별 핵심 질문과 그 회차에 맞는 미션 명령을 곁들인 보조 자료다.
+
+```sh
+python3 scripts/serve_web.py     # 저장소 최상위에서 실행, 기본 포트 8123
+```
+
+브라우저로 `http://127.0.0.1:8123/web/`에 접속하고 **전원** 버튼을 누르면 SeaBIOS → bootsect → setup → head.s → main → 셸까지 부팅한다. 실행 방식·재생성 절차·알려진 한계는 [web/README.md](web/README.md)를 따른다. GDB 시연과 커널 재빌드는 이 문서의 QEMU 절차를 사용한다.

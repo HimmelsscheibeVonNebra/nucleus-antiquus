@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux 0.11 웹 실행기 — nucleus antiquus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="badge">Linux 0.11 <span>1991</span></div>
+  <h1>Linux 0.11 웹 실행기</h1>
+  <p class="sub">Kernel.org 원본 src/ 기준 · 실행 이미지는 lab/ (QEMU 실습과 동일) · v86으로 브라우저에서 직접 부팅</p>
+  <nav id="tabs" aria-label="회차 선택"></nav>
+</header>
+
+<main>
+  <section class="machine">
+    <div class="machine-bar">
+      <button id="power">전원 — 부팅 시작</button>
+      <button id="reset" disabled>재시작</button>
+      <button id="shot" disabled>화면 캡처 (PNG)</button>
+      <button id="fullscreen" disabled>전체화면</button>
+      <span id="status" class="status">대기 중 — 전원을 누르면 이미지(~62MB)를 내려받고 부팅합니다</span>
+    </div>
+    <div id="screen_container" tabindex="0">
+      <div id="vga-text" style="white-space: pre; font: 15px 'DejaVu Sans Mono', monospace; line-height: 15px;"></div>
+      <canvas id="vga-canvas"></canvas>
+    </div>
+    <p class="hint">조작: 화면을 클릭해 포커스를 준 뒤 물리 키보드로 입력하세요. 오른쪽 패널의 미션 버튼도 입력을 대신 보냅니다.</p>
+  </section>
+
+  <aside class="panel" id="panel">
+    <p class="empty">위에서 회차를 선택하면 이 회차의 설명 자료(핵심 질문 · 오늘의 경로 · 직접 해볼 미션 · 읽는 소스)가 나타납니다.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>이 페이지는 강의 자료(<code>output/NN-*.pptx</code>)의 웹 보조 자료입니다.
+  이미지: <code>lab/Image</code>(플로피) · <code>lab/hdc-0.11.img</code>(루트 디스크) —
+  <code>scripts/run.sh</code>의 QEMU 실습과 동일한 이미지를 v86으로 실행합니다.
+  실행기: <a href="https://github.com/copy/v86" rel="noopener">v86</a> (WASM x86). GDB 시연은 QEMU 실습 환경에서 합니다.</p>
+</footer>
+
+<script src="vendor/libv86.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
