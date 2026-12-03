@@ -107,6 +107,15 @@ function select(s) {
     b.onclick = () => sendText(b.dataset.cmd + "\n");
   for (const li of $("panel").querySelectorAll(".chips li.src"))
     li.onclick = () => codeview.openFromText(li.dataset.src);
+  // 패널 안의 심볼 이름(write, fork, bread…)도 코드 뷰어의 교차 참조로 연결
+  for (const c of $("panel").querySelectorAll("code")) {
+    const name = window.codeview && codeview.resolveSym(c.textContent);
+    if (name) {
+      c.classList.add("symref");
+      c.dataset.sym = name;
+      c.title = `정의·사용 위치 보기 (${name})`;
+    }
+  }
 }
 
 // ── v86 ──────────────────────────────────────────────────────
@@ -202,5 +211,11 @@ $("shot").onclick = () => {
   a.href = c.toDataURL("image/png");
   a.click();
 };
+
+// 패널 심볼 클릭 위임 — 한 번만 등록
+$("panel").addEventListener("click", (e) => {
+  const c = e.target.closest("code.symref");
+  if (c && window.codeview) codeview.openSymbol(c.dataset.sym);
+});
 
 loadSessions();

@@ -17,7 +17,10 @@
       </details>
       <details class="toc src-toc" id="srctoc">
         <summary><span>분석 — 소스 코드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
-        <ol class="toc-menu src-menu" id="src-menu"></ol>
+        <div class="toc-menu src-menu">
+          <input id="src-search" type="search" placeholder="심볼·파일 검색 (예: do_timer, fork.c)">
+          <ol id="src-menu"></ol>
+        </div>
       </details>
       <nav class="chapnav" id="chapnav" aria-label="회차 바로가기"></nav>
     </div>
@@ -100,7 +103,13 @@ bin  dev  etc  image  mnt  tmp  usr  var
         <span id="code-title">src/</span>
         <button id="code-close" aria-label="닫기">✕ 닫기</button>
       </div>
-      <div id="code-scroll"><pre id="code-body"></pre></div>
+      <div class="code-main">
+        <div id="code-scroll"><pre id="code-body"></pre></div>
+        <aside id="sym-panel" hidden>
+          <header><b id="sym-name">심볼</b><button id="sym-close" aria-label="닫기">✕</button></header>
+          <div id="sym-body"></div>
+        </aside>
+      </div>
     </div>
   </div>
 

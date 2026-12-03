@@ -38,7 +38,7 @@ python3 scripts/serve_web.py        # 기본 포트 8123
 
 ```bash
 python3 scripts/gen_web_sessions.py   # web/sessions.json 재생성 (27세션)
-python3 scripts/gen_src_index.py       # web/src-index.json 재생성 (소스 100파일)
+python3 scripts/gen_src_index.py       # web/src-index.json 재생성 (파일 100·심볼 651)
 ```
 
 ## 파일 구성
@@ -48,7 +48,7 @@ web/
 ├── index.html      # 실행기 화면 + 회차 탭 + 설명 패널
 ├── style.css       # 강의 슬라이드와 같은 네이비 팔레트
 ├── app.js          # v86 구동·부팅 감시·미션 전송·캡처
-├── codeview.js     # 분석 메뉴 + 소스 코드 뷰어(src/ 원본 열람·줄 앵커)
+├── codeview.js     # 분석 메뉴 + 소스 뷰어(Elixir식 교차 참조: 심볼 정의/사용·검색·줄 앵커)
 ├── sessions.json   # 생성물 — gen_web_sessions.py 출력 (.gitignore)
 ├── src-index.json  # 생성물 — gen_src_index.py 출력 (.gitignore)
 ├── vendor/         # libv86.js · v86.wasm · seabios.bin · vgabios.bin (v86 릴리스)
@@ -73,4 +73,4 @@ EOF
 - GDB 시연, 커널 수정·재빌드, 프로젝트 실습(04·09·12·16·20·24·27회차)은 QEMU 실습 환경(`scripts/run.sh`,
   `scripts/debug.sh`, `scripts/practice.py`)에서 한다. 웹 실행기는 읽기 관찰용이다.
 - 세션 27개 중 프로젝트 실습 회차는 "예비 관찰" 미션만 제공한다.
-- 코드 뷰어('분석' 메뉴)는 Kernel.org 원본 `src/`를 읽는다. 로컬에서는 저장소 루트 서빙(serve_web.py)이 `../src/`를 함께 노출하며, Pages 배포는 워크플로가 `src/`를 사이트에 동봉한다.
+- 코드 뷰어('분석' 메뉴)는 Kernel.org 원본 `src/`를 읽는다. 식별자를 클릭하면 정의·사용 위치로 점프한다(Elixir Bootlin 방식 — 0.11은 Elixir에 없어 자체 인덱스 사용). `#sym=do_timer`·`#src=kernel/fork.c:68` 형태로 직접 연결할 수 있다. 로컬에서는 저장소 루트 서빙(serve_web.py)이 `../src/`를 함께 노출하며, Pages 배포는 워크플로가 `src/`를 사이트에 동봉한다.
