@@ -9,9 +9,11 @@ on:
       - web/**
       - lab/hdc-0.11.img
       - lab/Image
+      - src/**
       - materials/practice-plan.md
       - materials/slide-plans/**
       - scripts/gen_web_sessions.py
+      - scripts/gen_src_index.py
       - .github/workflows/web-pages.yml
   workflow_dispatch:
 
@@ -33,14 +35,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: 사이트 조립 — 생성물(sessions.json·floppy.img) 재생성 후 lab 이미지 결합
+      - name: 사이트 조립 — 생성물(sessions.json·src-index.json·floppy.img) 재생성 후 lab 이미지·src 소스 결합
         run: |
           python3 scripts/gen_web_sessions.py
+          python3 scripts/gen_src_index.py
           mkdir -p web/images
           python3 -c "from pathlib import Path; src=Path('lab/Image').read_bytes(); Path('web/images/floppy.img').write_bytes(src + b'\0'*(1474560-len(src)))"
           mkdir -p site/lab
           cp -r web site/web
           cp lab/hdc-0.11.img site/lab/
+          cp -r src site/src
 
       - uses: actions/configure-pages@v6
       # upload v5 + deploy v5 조합은 아티팩트 조회가 실패한다(2026-12 확인) — v4짝이 검증 조합

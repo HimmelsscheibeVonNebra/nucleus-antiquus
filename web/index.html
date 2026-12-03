@@ -15,6 +15,10 @@
         <summary><span>회차 목차</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
         <ol class="toc-menu" id="toc-menu"></ol>
       </details>
+      <details class="toc src-toc" id="srctoc">
+        <summary><span>분석 — 소스 코드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu src-menu" id="src-menu"></ol>
+      </details>
       <nav class="chapnav" id="chapnav" aria-label="회차 바로가기"></nav>
     </div>
   </div>
@@ -85,11 +89,23 @@ bin  dev  etc  image  mnt  tmp  usr  var
   </main>
 
   <footer class="foot">
-    <p>이 페이지는 강의 자료(<code>output/NN-*.pptx</code>)의 웹 보조 자료입니다. 이미지: <code>lab/Image</code>(플로피) · <code>lab/hdc-0.11.img</code>(루트 디스크) — <code>scripts/run.sh</code>의 QEMU 실습과 동일한 이미지를 <a href="https://github.com/copy/v86" rel="noopener">v86</a>(WASM x86)으로 실행합니다.</p>
+    <p>이 페이지는 강의 자료(<code>output/NN-*.pptx</code>)의 웹 보조 자료입니다. 이미지: <code>lab/Image</code>(플로피) · <code>lab/hdc-0.11.img</code>(루트 디스크) — <code>scripts/run.sh</code>의 QEMU 실습과 동일한 이미지를 <a href="https://github.com/copy/v86" rel="noopener">v86</a>(WASM x86)으로 실행합니다. 코드 뷰어의 원문은 Kernel.org 원본 <code>src/</code>다.</p>
   </footer>
   </div>
 
+  <div id="code-modal" hidden>
+    <div class="code-win">
+      <div class="term-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span id="code-title">src/</span>
+        <button id="code-close" aria-label="닫기">✕ 닫기</button>
+      </div>
+      <div id="code-scroll"><pre id="code-body"></pre></div>
+    </div>
+  </div>
+
 <script src="vendor/libv86.js"></script>
+<script src="codeview.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

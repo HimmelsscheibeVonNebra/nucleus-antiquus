@@ -28,3 +28,6 @@ __pycache__/
 # v86 웹 러너 — 생성물(scripts/gen_web_sessions.py · lab/Image 패딩으로 재생성)
 web/images/
 web/sessions.json
+
+# 웹 코드 뷰어 소스 인덱스 — scripts/gen_src_index.py 로 재생성
+web/src-index.json

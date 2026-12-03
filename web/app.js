@@ -27,6 +27,7 @@ const tocLinks = [];   // 세션 순서대로 { li, c, p } — 활성 표시 갱
 
 async function loadSessions() {
   sessions = await (await fetch("sessions.json")).json();
+  if (window.codeview) await codeview.ensureIndex();   // 칩 링크 판정에 소스 인덱스 필요
   const tocMenu = $("toc-menu");
   const chapnav = $("chapnav");
   const pills = $("tabs");
@@ -81,7 +82,12 @@ function select(s) {
       </div>`)
     .join("");
   const goals = (s.goals || []).map((g) => `<li>${md(g)}</li>`).join("");
-  const sources = (s.sources || []).map((g) => `<li><code>${g}</code></li>`).join("");
+  // 읽는 소스 칩 — src/ 원본 파일로 연결되는 것은 코드 뷰어로 열린다
+  const sources = (s.sources || []).map((g) => {
+    const entry = window.codeview && codeview.parseEntry(g);
+    const attrs = entry ? ` class="src" data-src="${g.replace(/"/g, "&quot;")}" title="src/${entry.path}${entry.line ? ":" + entry.line : ""} 열기"` : "";
+    return `<li${attrs}><code>${g}</code></li>`;
+  }).join("");
   const goalBlock = goals ? `<h3>학습 목표</h3><ol>${goals}</ol>` : "";
   const sourceBlock = sources ? `<h3>읽는 소스 (src/ 원본)</h3><ul class="chips">${sources}</ul>` : "";
 
@@ -99,6 +105,8 @@ function select(s) {
     <p class="tip">${md(s.webnote)}</p>`;
   for (const b of $("panel").querySelectorAll(".mission button"))
     b.onclick = () => sendText(b.dataset.cmd + "\n");
+  for (const li of $("panel").querySelectorAll(".chips li.src"))
+    li.onclick = () => codeview.openFromText(li.dataset.src);
 }
 
 // ── v86 ──────────────────────────────────────────────────────
