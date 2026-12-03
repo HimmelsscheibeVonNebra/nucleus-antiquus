@@ -3,44 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linux 0.11 웹 실행기 — nucleus antiquus</title>
+<title>Linux 0.11 Lab — nucleus antiquus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2b3a'/%3E%3Ctext x='6' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb66b'%3E%26gt;_%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="badge">Linux 0.11 <span>1991</span></div>
-  <h1>Linux 0.11 웹 실행기</h1>
-  <p class="sub">Kernel.org 원본 src/ 기준 · 실행 이미지는 lab/ (QEMU 실습과 동일) · v86으로 브라우저에서 직접 부팅</p>
-  <nav id="tabs" aria-label="회차 선택"></nav>
-</header>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="logo" aria-hidden="true">&gt;_</span><span>Linux 0.11 Lab</span></a>
+      <details class="toc" id="toc">
+        <summary><span>회차 목차</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu" id="toc-menu"></ol>
+      </details>
+      <nav class="chapnav" id="chapnav" aria-label="회차 바로가기"></nav>
+    </div>
+  </div>
 
-<main>
-  <section class="machine">
-    <div class="machine-bar">
-      <button id="power">전원 — 부팅 시작</button>
-      <button id="reset" disabled>재시작</button>
-      <button id="shot" disabled>화면 캡처 (PNG)</button>
-      <button id="fullscreen" disabled>전체화면</button>
-      <span id="status" class="status">대기 중 — 전원을 누르면 이미지(~62MB)를 내려받고 부팅합니다</span>
+  <div class="page" id="top">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Linux 0.11 커널 소스 분석 · 1991</p>
+      <h1>브라우저에서 바로 부팅하며 읽는 Linux 0.11</h1>
+      <p class="lead">설치할 것이 없습니다. 전원을 누르면 QEMU 실습과 동일한 이미지(플로피 부트 + 62MB 루트 디스크)가 브라우저 안의 v86으로 부팅되고, 회차를 고르면 그 회차의 핵심 질문과 미션이 따라옵니다.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#lab">부팅하러 가기</a>
+        <a class="btn" href="#howto">사용법 보기</a>
+      </div>
+      <p class="hero-stats">27회차 · 이론 20 · 프로젝트 실습 7</p>
     </div>
-    <div id="screen_container" tabindex="0">
-      <div id="vga-text" style="white-space: pre; font: 15px 'DejaVu Sans Mono', monospace; line-height: 15px;"></div>
-      <canvas id="vga-canvas"></canvas>
+    <div class="hero-term" aria-hidden="true">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>linux-0.11</span></div>
+      <pre>Booting from Floppy...
+IceCityOS is booting ...
+Now we are in setup ...
+Partition table ok.
+3431 buffers = 3513344 bytes buffer space
+Free mem: 12582912 bytes
+<span class="p">[/usr/root]#</span> ls /
+bin  dev  etc  image  mnt  tmp  usr  var
+<span class="p">[/usr/root]#</span> <span class="cursor"> </span></pre>
     </div>
-    <p class="hint">조작: 화면을 클릭해 포커스를 준 뒤 물리 키보드로 입력하세요. 오른쪽 패널의 미션 버튼도 입력을 대신 보냅니다.</p>
+  </header>
+
+  <section class="howto" id="howto" aria-label="사용법">
+    <ol>
+      <li><span class="n">1</span><div><strong>전원 켜기</strong><p>첫 실행은 약 64MB(플로피 + 루트 디스크)를 내려받습니다. SeaBIOS → bootsect → setup → head.s → main → 셸까지 자동으로 진행됩니다.</p></div></li>
+      <li><span class="n">2</span><div><strong>회차 고르기</strong><p>위쪽 목차나 오른쪽 회차 알약으로 27개 중 하나를 고르면 안내 패널이 그 회차의 질문 · 경로 · 학습 목표로 바뀝니다. 머신은 하나를 계속 씁니다.</p></div></li>
+      <li><span class="n">3</span><div><strong>▶ 눌러 명령 보내기</strong><p>미션마다 <b>▶</b> 버튼이 명령을 게스트 셸에 입력합니다. 화면을 클릭해 직접 타이핑해도 됩니다.</p></div></li>
+    </ol>
+    <p class="tip">게스트가 만든 파일은 새로 고침·재시작과 함께 사라집니다(QEMU <code>-snapshot</code>과 동일). GDB 시연과 커널 재빌드는 강의 실습 환경(<code>scripts/run.sh</code> · <code>scripts/debug.sh</code>)에서 합니다.</p>
   </section>
 
-  <aside class="panel" id="panel">
-    <p class="empty">위에서 회차를 선택하면 이 회차의 설명 자료(핵심 질문 · 오늘의 경로 · 직접 해볼 미션 · 읽는 소스)가 나타납니다.</p>
-  </aside>
-</main>
+  <main id="lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="power" class="primary">전원 — 부팅 시작</button>
+        <button id="reset" disabled>재시작</button>
+        <button id="shot" disabled>화면 캡처 (PNG)</button>
+        <button id="fullscreen" disabled>전체화면</button>
+        <span id="status" data-state="idle">대기 중 — 전원을 누르면 이미지(~64MB)를 내려받고 부팅합니다</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>linux-0.11 — v86 (WASM x86)</span></div>
+        <div class="terminal-wrap" id="screen_container" tabindex="0">
+          <div id="vga-text" style="white-space: pre; font: 15px 'DejaVu Sans Mono', monospace; line-height: 15px; color: #d6dbe4;"></div>
+          <canvas id="vga-canvas"></canvas>
+        </div>
+      </div>
+      <p class="hint">조작: 화면을 클릭해 포커스를 준 뒤 물리 키보드로 입력하세요. 오른쪽 패널의 <b>▶</b> 버튼도 입력을 대신 보냅니다.</p>
+    </section>
 
-<footer>
-  <p>이 페이지는 강의 자료(<code>output/NN-*.pptx</code>)의 웹 보조 자료입니다.
-  이미지: <code>lab/Image</code>(플로피) · <code>lab/hdc-0.11.img</code>(루트 디스크) —
-  <code>scripts/run.sh</code>의 QEMU 실습과 동일한 이미지를 v86으로 실행합니다.
-  실행기: <a href="https://github.com/copy/v86" rel="noopener">v86</a> (WASM x86). GDB 시연은 QEMU 실습 환경에서 합니다.</p>
-</footer>
+    <aside class="guide">
+      <div class="ex-picker">
+        <h2>회차</h2>
+        <div class="ex-buttons" id="tabs"></div>
+      </div>
+      <div class="ex-panel" id="panel">
+        <p class="muted">회차를 고르면 이 패널에 핵심 질문 · 오늘의 경로 · 직접 해볼 미션 · 읽는 소스가 나타납니다. 왼쪽에서 먼저 전원을 켜두면 미션이 바로 실행됩니다.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>이 페이지는 강의 자료(<code>output/NN-*.pptx</code>)의 웹 보조 자료입니다. 이미지: <code>lab/Image</code>(플로피) · <code>lab/hdc-0.11.img</code>(루트 디스크) — <code>scripts/run.sh</code>의 QEMU 실습과 동일한 이미지를 <a href="https://github.com/copy/v86" rel="noopener">v86</a>(WASM x86)으로 실행합니다.</p>
+  </footer>
+  </div>
 
 <script src="vendor/libv86.js"></script>
 <script src="app.js"></script>

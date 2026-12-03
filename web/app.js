@@ -1,5 +1,5 @@
 "use strict";
-/* Linux 0.11 웹 실행기 — v86 부팅 + 회차별 설명 패널 (sessions.json 로드) */
+/* Linux 0.11 웹 실행기 — v86 부팅 + 회차별 안내 패널 (python-lab 디자인 계열) */
 
 // v86 로딩 오류 진단용 — 콘솔 오류를 페이지에 보관
 window.__v86errs = [];
@@ -20,54 +20,97 @@ function md(text) {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 
-// ── 회차 탭 & 설명 패널 ─────────────────────────────────────
+const isLab = (s) => /-lab-/.test(s.slug);
+
+// ── 회차 목차 · 짧은 링크 · 알약 ───────────────────────────
+const tocLinks = [];   // 세션 순서대로 { li, c, p } — 활성 표시 갱신용
+
 async function loadSessions() {
   sessions = await (await fetch("sessions.json")).json();
-  const tabs = $("tabs");
+  const tocMenu = $("toc-menu");
+  const chapnav = $("chapnav");
+  const pills = $("tabs");
   for (const s of sessions) {
-    const b = document.createElement("button");
-    b.textContent = `${s.no} ${s.short}`;
-    b.title = s.title;
-    b.onclick = () => select(s, b);
-    tabs.appendChild(b);
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#lab";
+    a.innerHTML = `<span class="toc-num">${s.no}</span><span>${md(s.title)}</span>` +
+      (isLab(s) ? `<span class="toc-lab">실습</span>` : "");
+    a.onclick = () => select(s);
+    li.appendChild(a);
+    tocMenu.appendChild(li);
+
+    const c = document.createElement("a");
+    c.href = "#lab";
+    c.textContent = s.no;
+    c.title = s.title;
+    c.onclick = () => select(s);
+    chapnav.appendChild(c);
+
+    const p = document.createElement("button");
+    p.textContent = s.no;
+    p.title = s.title;
+    p.onclick = () => select(s);
+    pills.appendChild(p);
+
+    tocLinks.push({ a, c, p });
   }
 }
 
-function select(s, btn) {
+function select(s) {
   current = s;
-  for (const b of $("tabs").children) b.classList.remove("active");
-  btn.classList.add("active");
+  $("toc").removeAttribute("open");
+  sessions.forEach((o, i) => {
+    const { a, c, p } = tocLinks[i];
+    const on = o === s;
+    a.setAttribute("aria-current", on ? "true" : "false");
+    c.setAttribute("aria-current", on ? "true" : "false");
+    p.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
   const missions = s.missions
-    .map((m) => `<div class="mission"><button data-cmd="${m.cmd.replace(/"/g, "&quot;")}">${m.label}</button><span class="note">${m.note}</span></div>`)
+    .map((m) => `
+      <div class="mission">
+        ${m.cmd
+          ? `<button data-cmd="${m.cmd.replace(/"/g, "&quot;")}" title="${m.label.replace(/"/g, "&quot;")}">▶</button>`
+          : `<span class="nokey" title="직접 입력">✎</span>`}
+        <div class="body">
+          ${m.cmd ? `<code>${md(m.cmd)}</code>` : `<strong>${md(m.label)}</strong>`}
+          <p>${md(m.note)}</p>
+        </div>
+      </div>`)
     .join("");
   const goals = (s.goals || []).map((g) => `<li>${md(g)}</li>`).join("");
   const sources = (s.sources || []).map((g) => `<li><code>${g}</code></li>`).join("");
   const goalBlock = goals ? `<h3>학습 목표</h3><ol>${goals}</ol>` : "";
-  const sourceBlock = sources ? `<h3>읽는 소스 (src/ 원본)</h3><ul>${sources}</ul>` : "";
+  const sourceBlock = sources ? `<h3>읽는 소스 (src/ 원본)</h3><ul class="chips">${sources}</ul>` : "";
+
   $("panel").innerHTML = `
-    <p class="part">파트 ${s.part} · ${s.no}/${s.total} · 슬라이드 덱 output/${s.slug}.pptx</p>
-    <h2>${s.title}</h2>
-    <p class="q">핵심 질문 — ${md(s.question)}</p>
+    <h2>${md(s.title)}
+      <span class="muted">${s.no}/${s.total} · 파트 ${s.part}${isLab(s) ? " · 프로젝트 실습" : ""} · 슬라이드 덱 <code>output/${s.slug}.pptx</code></span>
+    </h2>
+    <div class="callout"><strong>핵심 질문</strong> ${md(s.question)}</div>
     <h3>오늘의 경로</h3>
-    <p><code>${s.path}</code></p>
+    <p><code>${md(s.path)}</code></p>
     ${goalBlock}
     <h3>지금 화면에서 해보기</h3>
     ${missions}
-    <p class="note">버튼을 누르면 명령이 게스트 셸로 전송됩니다(부팅 후 프롬프트 <code>#</code>에서). 직접 타이핑해도 됩니다.</p>
     ${sourceBlock}
-    <h3>이 회차와 웹 실행기</h3>
-    <p class="note">${md(s.webnote)}</p>`;
+    <p class="tip">${md(s.webnote)}</p>`;
   for (const b of $("panel").querySelectorAll(".mission button"))
     b.onclick = () => sendText(b.dataset.cmd + "\n");
 }
 
 // ── v86 ──────────────────────────────────────────────────────
-function setStatus(text) { STATUS.textContent = text; }
+function setStatus(text, state) {
+  STATUS.textContent = text;
+  if (state) STATUS.dataset.state = state;
+}
 
 function powerOn() {
   if (emulator) return;
   $("power").disabled = true;
-  setStatus("이미지 내려받는 중… (약 64MB, 완료 후 자동으로 부팅합니다)");
+  setStatus("이미지 내려받는 중… (약 64MB, 완료 후 자동으로 부팅합니다)", "load");
   try {
     emulator = new V86({
       wasm_path: "vendor/v86.wasm",
@@ -83,7 +126,7 @@ function powerOn() {
       disable_speaker: true,
     });
   } catch (e) {
-    setStatus("실행기 시작 실패 — " + e.message);
+    setStatus("실행기 시작 실패 — " + e.message, "error");
     console.error(e);
     return;
   }
@@ -96,12 +139,12 @@ function powerOn() {
 
 let bootTimer = null;
 function watchBoot() {
-  setStatus("부팅 중 — BIOS → bootsect → setup → head.s → main → 셸");
+  setStatus("부팅 중 — BIOS → bootsect → setup → head.s → main → 셸", "boot");
   if (bootTimer) clearInterval(bootTimer);
   bootTimer = setInterval(() => {
     if (promptReady(screenText())) {
       clearInterval(bootTimer);
-      setStatus("셸 준비 완료 — 화면을 클릭하고 입력하거나 오른쪽 미션 버튼을 누르세요");
+      setStatus("셸 준비 완료 — 화면을 클릭하고 입력하거나 오른쪽 미션 ▶ 버튼을 누르세요", "ready");
     }
   }, 700);
 }
@@ -119,9 +162,9 @@ function screenText() {
 }
 
 function sendText(text) {
-  if (!emulator) { setStatus("먼저 전원을 눌러 부팅하세요"); return; }
+  if (!emulator) { setStatus("먼저 전원을 눌러 부팅하세요", "load"); return; }
   if (emulator.keyboard_send_text) emulator.keyboard_send_text(text);
-  else setStatus("이 v86 빌드는 텍스트 전송을 지원하지 않습니다 — 화면 클릭 후 직접 입력");
+  else setStatus("이 v86 빌드는 텍스트 전송을 지원하지 않습니다 — 화면 클릭 후 직접 입력", "error");
 }
 
 // ── 버튼 ─────────────────────────────────────────────────────
@@ -140,11 +183,11 @@ $("shot").onclick = () => {
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const g = c.getContext("2d");
-  g.fillStyle = "#08141c"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#0d2531"; g.fillRect(0, 0, W, 30);
-  g.fillStyle = "#75d5c5"; g.font = "12px monospace";
+  g.fillStyle = "#0f141b"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#1a212b"; g.fillRect(0, 0, W, 30);
+  g.fillStyle = "#7ee787"; g.font = "12px monospace";
   g.fillText("Linux 0.11 · v86 (browser) · lab/ 이미지 · 실측 캡처", pad, 19);
-  g.fillStyle = "#e8e6dc"; g.font = "14px 'DejaVu Sans Mono', monospace";
+  g.fillStyle = "#d6dbe4"; g.font = "14px 'DejaVu Sans Mono', monospace";
   lines.forEach((line, i) => g.fillText(line.slice(0, 96), pad, 48 + i * lh));
   const a = document.createElement("a");
   a.download = `linux-011-web-${Math.floor(Date.now() / 1000)}.png`;
