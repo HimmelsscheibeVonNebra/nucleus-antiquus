@@ -1,0 +1,49 @@
+name: web-pages
+
+# 웹 실행기(web/)를 GitHub Pages로 게시한다.
+# 로컬 serve_web.py와 같은 상대 구조를 유지한다: <사이트>/web/ 페이지가 ../lab/hdc-0.11.img를 읽는다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - web/**
+      - lab/hdc-0.11.img
+      - lab/Image
+      - materials/practice-plan.md
+      - materials/slide-plans/**
+      - scripts/gen_web_sessions.py
+      - .github/workflows/web-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 사이트 조립 — 생성물(sessions.json·floppy.img) 재생성 후 lab 이미지 결합
+        run: |
+          python3 scripts/gen_web_sessions.py
+          python3 -c "from pathlib import Path; src=Path('lab/Image').read_bytes(); Path('web/images/floppy.img').write_bytes(src + b'\0'*(1474560-len(src)))"
+          mkdir -p site/lab
+          cp -r web site/web
+          cp lab/hdc-0.11.img site/lab/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
