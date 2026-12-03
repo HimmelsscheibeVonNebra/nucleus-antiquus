@@ -36,6 +36,7 @@ jobs:
       - name: 사이트 조립 — 생성물(sessions.json·floppy.img) 재생성 후 lab 이미지 결합
         run: |
           python3 scripts/gen_web_sessions.py
+          mkdir -p web/images
           python3 -c "from pathlib import Path; src=Path('lab/Image').read_bytes(); Path('web/images/floppy.img').write_bytes(src + b'\0'*(1474560-len(src)))"
           mkdir -p site/lab
           cp -r web site/web
