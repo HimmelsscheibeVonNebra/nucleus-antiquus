@@ -1,0 +1,3 @@
+{"starter":[],"solution":[
+  {"path":"fs/open.c","before":"if (current->leader && current->tty<0) {","after":"if (current->leader && current->tty<0 && !(flag & O_NOCTTY)) {"}
+]}

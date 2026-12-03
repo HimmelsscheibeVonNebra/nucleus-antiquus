@@ -1,0 +1,3 @@
+{"starter":[],"solution":[
+  {"path":"fs/fcntl.c","before":"\tsys_close(newfd);\n\treturn dupfd(oldfd,newfd);","after":"\tif (oldfd >= NR_OPEN || !current->filp[oldfd])\n\t\treturn -EBADF;\n\tif (oldfd == newfd)\n\t\treturn oldfd;\n\tsys_close(newfd);\n\treturn dupfd(oldfd,newfd);"}
+]}

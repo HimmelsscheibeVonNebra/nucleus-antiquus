@@ -14,22 +14,19 @@ import sys
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from course_structure import COURSE_TOTAL, references, session_for_course
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main",
       "p": "http://schemas.openxmlformats.org/presentationml/2006/main"}
 STAGES = ["질문", "지도", "배경", "코드", "상태도", "비교", "시연", "정답", "확인", "정리"]
 PARTS = ["«입문·부팅»", "«실행의 길»", "«메모리»", "«프로그램의 일생»",
-         "«파일·저장»", "«터미널»", "«종합·실습»"]
+         "«파일·저장»", "«파이프·터미널»", "«종합·실습»"]
 
 
-def main():
-    deck_path = Path(sys.argv[1]).resolve()
-    out_dir = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else ROOT / "output"
-    spec = importlib.util.spec_from_file_location("deck_mod", deck_path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    S, C = mod.SESSION, getattr(mod, "CHECKS", {})
+def check_module(mod, out_dir=None):
+    out_dir = Path(out_dir) if out_dir else ROOT / "output"
+    S, C = session_for_course(mod.SESSION), getattr(mod, "CHECKS", {})
     slug, total, no = S["slug"], S["total"], S["no"]
 
     with zipfile.ZipFile(out_dir / f"{slug}.pptx") as archive:
@@ -38,7 +35,7 @@ def main():
                         if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
                        key=lambda n: int(re.search(r"slide(\d+)", n)[1]))
         assert len(paths) == total, f"Expected {total} slides, found {len(paths)}"
-        footer = f"Linux 0.11 커널 강좌 · {no}/15 · {slug}"
+        footer = f"Linux 0.11 커널 강좌 · {no}/{COURSE_TOTAL} · {slug}"
         texts, pics = [], []
         for path in paths:
             tree = ET.fromstring(archive.read(path))
@@ -63,6 +60,8 @@ def main():
             assert node in texts[3], f"Slide 4 structure: missing '{node}'"
         joined = "\n".join(texts)
         for required in C.get("required", []):
+            if S.get("source_slug"):
+                required = references(required)
             assert required in joined, f"Missing required content: {required}"
         for number, caption in C.get("captions", {}).items():
             assert caption in texts[number - 1], \
@@ -71,7 +70,8 @@ def main():
             assert joined.index(concept) < joined.index(caption), \
                 f"Prerequisite comes too late: {concept}"
 
-        captures = ROOT / "materials" / slug / "captures"
+        captures = (ROOT / C["capture_dir"] if C.get("capture_dir") else
+                    ROOT / "materials" / S.get("source_slug", slug) / "captures")
         capture_slides = C.get("capture_slides", [])
         have_live = captures.exists() and any(captures.glob("*.png"))
         for number in capture_slides:
@@ -82,7 +82,15 @@ def main():
                         or "기존 기록" in texts[number - 1]), \
                     f"Slide {number}: capture slide needs image or 예상 출력(실측 아님) panel"
     print(f"PASS: {slug} — {total} slides, version marks, maps, roadmap/structure, "
-          "captions, prerequisites, captures")
+           "captions, prerequisites, captures")
+
+
+def main():
+    deck_path = Path(sys.argv[1]).resolve()
+    spec = importlib.util.spec_from_file_location("deck_mod", deck_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    check_module(mod, Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None)
 
 
 if __name__ == "__main__":

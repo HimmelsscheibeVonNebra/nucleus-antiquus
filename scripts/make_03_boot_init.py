@@ -3,8 +3,8 @@
 
 계획: materials/slide-plans/03-boot-init.md (§2 표 47행 1:1 · §3 앞부분 명세 ·
 §4 상태 변화 표 12행 상세 명세 · §5 캡처 9종 · §6 이해 확인 6문항 · §8 오해 금지).
-캡처 미확보 — 캡처 슬라이드는 placeholder_output(기대 출력), 슬라이드 11만
-build/boot.png 를 tag="기존 기록"으로 사용(부팅 회차 특례, 00-common §7).
+캡처 — 38·40·42장은 materials/03-boot-init/captures/ 의 실측 GDB 캡처(qemu_shot gdb, lab/ 빌드),
+슬라이드 11만 build/boot.png 를 tag="기존 기록"으로 사용(부팅 회차 특례, 00-common §7).
 """
 
 import sys
@@ -719,13 +719,13 @@ def populate(d):
     ], row_h=1800, size=14)
     para(d, p, 1100, 11900, 31500, 2600,
          "type 15 = 트랙션 없는 386 트랩 게이트, type 14 = 인터럽트 게이트(IF 자동 클리어).\n"
-         "'왜 timer는 intr, 키보드는 trap인가'는 오늘 사실만 표시한다 — 04·13회차 본편에서 설명한다.\n"
+         "'왜 timer는 intr, 키보드는 trap인가'는 오늘 사실만 표시한다 — 04·17회차 본편에서 설명한다.\n"
          "DPL 3인 것은 시스템 게이트뿐 — 사용자 명령 int3·int $0x80이 통과할 수 있는 문이다.", 15)
     d.banner(p, "게이트 0x80은 set_system_gate — DPL 3, 셸의 write가 들어올 문(04회차)", 14800, 17)
 
     # 33 buffer_init·hd_init·floppy_init
     p = d.slide("buffer_init·hd_init·floppy_init", K.S_CODE,
-                "원문 src/fs/buffer.c:348-381 · hd.c:343-349 · floppy.c:457-462 — 상세는 11회차, 오늘은 관찰만")
+                "원문 src/fs/buffer.c:348-381 · hd.c:343-349 · floppy.c:457-462 — 상세는 13회차, 오늘은 관찰만")
     cp(d, p, "src/fs/buffer.c", 348, 358, 1100, 4400, 15200, size=9,
        extra="버퍼 헤더(앞) · 데이터(뒤)")
     cp(d, p, "src/kernel/blk_drv/hd.c", 343, 349, 17400, 4400, 13900, size=10,
@@ -740,7 +740,7 @@ def populate(d):
     para(d, p, 1100, 13600, 16100, 1100,
          "만나는 지점에서 정지 — b==0x100000이면 0xA0000로 점프(372-373) · free_list 환형(375-378) · hash_table NULL(379-380)",
          10)
-    d.banner(p, "범주표(27장)의 칸을 채우는 관찰 — 버퍼 상세는 11회차가 한다", 14800, 17)
+    d.banner(p, "범주표(27장)의 칸을 채우는 관찰 — 버퍼 상세는 13회차가 한다", 14800, 17)
 
     # 34 sti와 move_to_user_mode
     p = d.slide("sti()와 move_to_user_mode", K.S_CODE,
@@ -776,7 +776,7 @@ def populate(d):
          "int $0x80, eax = __NR_name — 반환값이 음수면 errno 후 -1.", 13)
     para(d, p, 17400, 12650, 13900, 1900,
          "첫 fork() — 실패 처리 없음(main.c:138 주석). 자식은 init(), 부모는 for(;;) pause().\n"
-         "int $0x80 도착지 system_call.s:80-94(04회차) · _sys_fork→copy_process(208-219, 06회차 예고).",
+         "int $0x80 도착지 system_call.s:80-94(04회차) · _sys_fork→copy_process(208-219, 07회차 예고).",
          13)
     d.banner(p, "main이 끝나도 시스템은 멈추지 않는다 — fork가 첫 프로세스를 만든다", 14800, 17)
 
@@ -827,47 +827,23 @@ def populate(d):
          "주의 — SeaBIOS가 0x7c00으로\n"
          "점프하는 CS:IP 표기는 BIOS\n"
          "구현에 따라 다르다(각주).\n\n"
-         "캡처 3종은 다음 장(38).", 14)
+         "실측 캡처는 다음 장(38).", 14)
 
     # 38 캡처 A
     p = d.slide("캡처 A: 실주소 모드 레지스터", K.S_DEMO,
-                "각주: lab/ 빌드 · QEMU i386 · QEMU 모니터 info registers 형식 · 수정 없음 · 캡처 날짜 — (1) 정지 직후 (2) 0x7c00 (3) 0x90200")
-    d.placeholder_output(p, 1100, 4600, 9900, 9600,
-                         "(qemu) info registers\n"
-                         "EIP=0000fff0\n"
-                         "CS =0000 00000000 ffff\n"
-                         "      # reset 직후\n"
-                         "CR0=00000010\n"
-                         "      # PE=0 · PG=0\n"
-                         "EFL=00000002\n"
-                         "      # IF=0 (reset 값)\n"
-                         "SS =0030 … ESP=…\n"
-                         "      # BIOS 것",
-                         "02-a1-reset-registers.png")
-    d.placeholder_output(p, 11900, 4600, 9900, 9600,
-                         "(gdb) b *0x7c00 ; c\n"
-                         "(qemu) info registers\n"
-                         "EIP=00007c00\n"
-                         "CS =07c0 00007c00 …\n"
-                         "  # 또는 0000:7c00\n"
-                         "  # — BIOS 따라 다름\n"
-                         "EFL=00000202  IF=1\n"
-                         "  # cli(109) 이전\n"
-                         "CR0=00000010  PE=0\n"
-                         "SS:SP — BIOS가 준 값",
-                         "03-a2-bootsect-0x7c00.png")
-    d.placeholder_output(p, 22700, 4600, 9900, 9600,
-                         "(gdb) b *0x90200 ; c\n"
-                         "(qemu) info registers\n"
-                         "EIP=00000000\n"
-                         "CS =9020 00090200 …\n"
-                         "  # jmpi 0,SETUPSEG 직후\n"
-                         "SS =9000 …\n"
-                         "ESP=0000ff00\n"
-                         "  # bootsect.s:61-62\n"
-                         "EFL=00000202  IF=1\n"
-                         "  # 아직 cli 전",
-                         "04-a3-setup-0x90200.png")
+                "각주: lab/ 빌드 · QEMU i386 · GDB info registers(qemu_shot gdb) · 소스 수정 없음 · 2026-11-18 실측 — (1) 정지 직후 (2) 0x7c00 (3) 0x90200")
+    d.picture(p, str(K.ROOT / "materials/03-boot-init/captures/02-a-realmode-registers.png"), 1100, 4300, 12600, 9700,
+              tag="실측")
+    para(d, p, 14200, 4300, 18400, 10000,
+         "실측 (GDB info registers, 세 지점)\n\n"
+         "(1) -S 정지 직후 — eip 0xfff0 · cs 0xf000 (reset 벡터)\n"
+         "    cr0 0x60000010 — PE=0 · eflags 0x2 — IF=0\n\n"
+         "(2) b *0x7c00 — cs 0x0 · eip 0x7c00\n"
+         "    SeaBIOS는 0000:7c00으로 점프한다(07c0:0000 아님)\n"
+         "    eflags 0x202 — IF=1 · cr0 0x10 — PE=0 · esp 0x6f04(BIOS 스택)\n\n"
+         "(3) b *0x90200 — cs 0x9020 · eip 0x0 (jmpi 0,SETUPSEG)\n"
+         "    ss 0x9000 · esp 0xff00 — bootsect.s:61-62 그대로\n"
+         "    IF=1 · PE=0 — cli(setup.s:109)와 lmsw는 아직 앞이다", 14)
     para(d, p, 1100, 14400, 31500, 1400,
          "CS 표기 차이(07c0 vs 0000:7c00)는 관찰 사실 — 어느 쪽이든 다음 단계 0x9020:0에서 같아진다.", 14)
 
@@ -901,34 +877,25 @@ def populate(d):
          "주의 — 주소 0 근처 중단점은\n"
          "반드시 페이징 전에 소비하고\n"
          "삭제한다(d).\n\n"
-         "캡처 2종은 다음 장(40).", 14)
+         "실측 캡처는 다음 장(40).", 14)
 
     # 40 캡처 B
     p = d.slide("캡처 B: CR0 비트0·비트31", K.S_DEMO,
-                "각주: lab/ 빌드 · QEMU i386 · GDB p/x 형식 · 수정 없음 · 캡처 날짜 — CR0 전체 값은 관찰 결과로만 말한다")
-    d.placeholder_output(p, 1100, 4600, 15200, 9600,
-                         "(gdb) b *0x0 ; c        # head 진입 — 페이징 전\n"
-                         "(gdb) p/x $cr0\n"
-                         "$1 = 0x11\n"
-                         "     # bit0=1 (PE) · bit31=0\n"
-                         "     # FPU 있으면 0x13 · 없으면 0x15\n"
-                         "     # — head.s:43-61 결과값\n"
-                         "(gdb) p/x $cr3\n"
-                         "$2 = 0x0",
-                         "05-b1-head-entry-cr0.png")
-    d.placeholder_output(p, 16900, 4600, 15700, 9600,
-                         "(gdb) b *setup_paging ; c\n"
-                         "(gdb) si        # ret 직전까지 반복\n"
-                         "(gdb) p/x $cr0\n"
-                         "$3 = 0x80000011\n"
-                         "     # bit31=1 — PG 켜짐 (head.s:217)\n"
-                         "(gdb) p/x $pc\n"
-                         "$4 = … <_main>   # ret가 _main을 pop\n"
-                         "                 # lab 심볼 _ 접두 확인(§11)\n"
-                         "(gdb) d          # 주소 0 중단점 삭제",
-                         "06-b2-after-paging-cr0.png")
+                "각주: lab/ 빌드 · QEMU i386 · GDB info registers(qemu_shot gdb) · 소스 수정 없음 · 2026-11-18 실측 — CR0 전체 값은 관찰 결과로만 말한다")
+    d.picture(p, str(K.ROOT / "materials/03-boot-init/captures/05-b-cr0-pe-pg.png"), 1100, 4300, 15600, 9700,
+              tag="실측")
+    para(d, p, 17200, 4300, 15400, 10000,
+         "실측 (GDB info registers)\n\n"
+         "(1) b *0x0 — head.s startup_32 첫 명령\n"
+         "    cs 0x8 · cr0 0x11 — PE=1 · PG=0 (ET)\n"
+         "    cr3 0x0 · eflags 0x2 — IF=0\n\n"
+         "(2) b *main (lab System.map 0x6741)\n"
+         "    — setup_paging의 ret가 _main을 pop한 직후\n"
+         "    cr0 0x80000013 — PG=1 · MP=1 · PE=1\n"
+         "    MP=1은 check_x87이 FPU를 찾았다는 뜻(head.s:43-61)\n"
+         "    cr3 0x0 — pg_dir은 주소 0", 14)
     para(d, p, 1100, 14400, 31500, 1400,
-         "왼쪽 = head 진입 직후(PE=1, PG=0) · 오른쪽 = setup_paging ret 직후(PG=1, EIP=main) — 22장 값 관찰로 확정.", 14)
+         "위 = head 진입 직후(PE=1, PG=0) · 아래 = setup_paging ret 직후(PG=1, EIP=main) — 22장 값 관찰로 확정.", 14)
 
     # 41 시연 C
     p = d.slide("시연 C: main → sti → 사용자 모드 → fork", K.S_DEMO,
@@ -960,44 +927,27 @@ def populate(d):
          "· int 0x80 뒤 esp는 TSS의\n"
          "  esp0로 교체(sched.h:128)\n\n"
          "fork 내부(copy_process)는\n"
-         "06회차 — 오늘은 finish로\n"
+         "07회차 — 오늘은 finish로\n"
          "반환값만 본다.\n\n"
-         "캡처 3종은 다음 장(42).", 14)
+         "실측 캡처는 다음 장(42).", 14)
 
     # 42 캡처 C
     p = d.slide("캡처 C: 사용자 모드 진입과 int 0x80", K.S_DEMO,
-                "각주: lab/ 빌드 · QEMU i386 · GDB info registers 형식 · 수정 없음 · 캡처 날짜 — ESP 교체는 int 0x80 뒤에만 일어난다")
-    d.placeholder_output(p, 1100, 4600, 9900, 9600,
-                         "(gdb) b main ; c\n"
-                         "(gdb) info registers\n"
-                         "cs     0x0008   # CPL 0\n"
-                         "ss     0x0010\n"
-                         "eflags 0x2      # IF=0\n"
-                         "   # 아직 sti 전\n"
-                         "esp    0x1a0b8 …",
-                         "07-c1-main-entry-registers.png")
-    d.placeholder_output(p, 11900, 4600, 9900, 9600,
-                         "(gdb) b init/main.c:138 ; c\n"
-                         "(gdb) info registers\n"
-                         "cs     0x000f   # CPL 3\n"
-                         "ss     0x0017\n"
-                         "eflags 0x202    # IF=1\n"
-                         "(gdb) x/8xw $esp\n"
-                         "  # move_to_user_mode 전후\n"
-                         "  # 같은 값(system.h:2,4)",
-                         "08-c2-user-mode-registers.png")
-    d.placeholder_output(p, 22700, 4600, 9900, 9600,
-                         "(gdb) si     # int $0x80 직후\n"
-                         "(gdb) info registers\n"
-                         "cs     0x0008   # 게이트 → CPL 0\n"
-                         "esp    0x1a4f8\n"
-                         "  # init_task 페이지 끝 근처\n"
-                         "  # — TSS esp0(sched.h:128)\n"
-                         "(gdb) finish ; p $eax\n"
-                         "$5 = 2   # 부모: 자식 pid",
-                         "09-c3-int80-entry-registers.png")
+                "각주: lab/ 빌드 · QEMU i386 · GDB info registers(qemu_shot gdb) · 소스 수정 없음 · 2026-11-18 실측 — ESP 교체는 int 0x80 뒤에만 일어난다")
+    d.picture(p, str(K.ROOT / "materials/03-boot-init/captures/07-c-user-mode-int80.png"), 1100, 4300, 12000, 9700,
+              tag="실측")
+    para(d, p, 13600, 4300, 19000, 10000,
+         "실측 (GDB, 세 지점)\n\n"
+         "(1) b *main — cs 0x8 · ss 0x10 · eflags 0x82 — IF=0 (sti 전)\n\n"
+         "(2) move_to_user_mode 뒤 첫 int $0x80 = task 0의 fork()\n"
+         "    system_call 진입: cs 0x8 · esp 0x2114c(커널 스택 — TSS esp0)\n"
+         "    eax 2 = __NR_fork · CPU가 쌓은 프레임 x/5xw $esp:\n"
+         "    EIP 0x68a2 · CS 0x0f · EFLAGS 0x202 · ESP 0x26eb0 · SS 0x17\n\n"
+         "(3) iret 뒤 사용자 모드 — cs 0xf · ss 0x17 · IF=1\n"
+         "    esp 0x26eb0 — main의 0x26ed0 근처, 같은 user_stack\n"
+         "    eax 1 — 부모(task 0)가 받은 자식 pid", 14)
     para(d, p, 1100, 14400, 31500, 1400,
-         "세 장을 나란히 — CS 하위 2비트로 CPL이 보이고, ESP가 바뀌는 순간은 int 0x80 진입뿐이다.", 14)
+         "CS 하위 2비트로 CPL이 보이고(0x8 → 0xf), ESP가 다른 스택으로 바뀌는 순간은 int 0x80 진입뿐이다.", 14)
 
     # 43 관찰 vs 추론
     p = d.slide("관찰 vs 추론", K.S_BG,

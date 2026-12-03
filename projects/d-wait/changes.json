@@ -1,0 +1,4 @@
+{"starter":[],"solution":[
+  {"path":"kernel/exit.c","before":"int sys_waitpid","after":"unsigned long lab_d_reaped = 0;\n\nint sys_waitpid"},
+  {"path":"kernel/exit.c","before":"\t\t\t\tcode = (*p)->exit_code;\n\t\t\t\trelease(*p);","after":"\t\t\t\tcode = (*p)->exit_code;\n\t\t\t\tlab_d_reaped++;\n\t\t\t\tprintk(\"LAB_D: reap pid=%d status=%04x\\n\\r\", flag, code);\n\t\t\t\trelease(*p);"}
+]}

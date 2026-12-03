@@ -19,7 +19,7 @@ NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 STAGES = ["질문", "지도", "배경", "코드", "상태도", "비교", "시연", "정답", "확인", "정리"]
 EXPECTED_SLIDES = 48
-FOOTER = "Linux 0.11 커널 강좌 · 01/15 · 01-overview"
+FOOTER = "Linux 0.11 커널 강좌 · 01/27 · 01-overview"
 
 
 def slide_texts(archive, paths):
@@ -60,7 +60,7 @@ def main():
         for label in STAGES:
             assert label in texts[1], f"Slide 2: missing today-road '{label}'"
         for part in ["«입문·부팅»", "«실행의 길»", "«메모리»", "«프로그램의 일생»",
-                     "«파일·저장»", "«터미널»", "«종합·실습»", "오늘"]:
+                     "«파일·저장»", "«파이프·터미널»", "«종합·실습»", "오늘"]:
             assert part in texts[2], f"Slide 3 roadmap: missing '{part}'"
         for node in ["bootsect.s", "setup.s", "head.s", "main.c", "lib/",
                      "system_call.s", "blk_drv", "chr_drv", "IRQ"]:

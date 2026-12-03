@@ -362,7 +362,7 @@ def populate(d):
          "(sched.h:111 주석).\n\n"
          "'왜 DPL 3인가?' — 사용자 코드가 이 세그먼트로 실행되기 때문. "
          "답은 23장(권한)·41장(답 1)에서.", 15)
-    d.banner(p, "태스크마다 자기 LDT — fork가 자식 base를 nr*0x4000000 로 바꾼다(fork.c:54-55, 06회차 예고)")
+    d.banner(p, "태스크마다 자기 LDT — fork가 자식 base를 nr*0x4000000 로 바꾼다(fork.c:54-55, 07회차 예고)")
 
     # 14 설명자 필드를 만지는 매크로
     p = d.slide("설명자 필드를 만지는 매크로", K.S_CODE,
@@ -372,7 +372,7 @@ def populate(d):
     d.code_panel(p, "src/include/linux/sched.h", 211, 212, 16900, 4400, 15700, 3100,
                  size=12, caption_extra="set_base / set_limit 래퍼")
     d.code_panel(p, "src/kernel/fork.c", 52, 55, 16900, 7900, 15700, 4200,
-                 size=11, caption_extra="copy_mem — 자식 LDT base (06회차)")
+                 size=11, caption_extra="copy_mem — 자식 LDT base (07회차)")
     para(d, p, 16900, 12400, 15700, 1900,
          "set_limit은 (limit-1)>>12 로 페이지 단위로 바꿔 저장(199-209) · get_base(214-226)는 조립의 "
          "역방향 · get_limit은 lsll 명령(228-231).", 14)
@@ -390,7 +390,7 @@ def populate(d):
 
     # 15 시스템 설명자: TSS·LDT
     p = d.slide("시스템 설명자: TSS·LDT", K.S_CODE,
-                "include/asm/system.h:52-66 · include/linux/sched.h:149-158 · kernel/sched.c:385-412(발췌 392-405) — 상세는 03·05회차")
+                "include/asm/system.h:52-66 · include/linux/sched.h:149-158 · kernel/sched.c:385-412(발췌 392-405) — 상세는 03·06회차")
     d.code_panel(p, "src/include/asm/system.h", 52, 66, 1100, 4400, 19700, 10000,
                  size=10, caption_extra="_set_tssldt_desc + set_tss/ldt_desc")
     d.code_panel(p, "src/include/linux/sched.h", 153, 158, 22000, 4400, 10500, 5600,
@@ -440,13 +440,13 @@ def populate(d):
 
     # 18 선택자 → 선형 → 물리: 전체 경로
     p = d.slide("선택자 → 선형 → 물리: 전체 경로", K.S_BG,
-                "핵심 질문 1의 답 구도 — sched.h:188-231(get_base) · head.s:232-238 · 페이징은 07회차")
+                "핵심 질문 1의 답 구도 — sched.h:188-231(get_base) · head.s:232-238 · 페이징은 08회차")
     chain = [
         ("0x17 : 0x1234", "논리 주소 — 세그먼트:오프셋", K.PAPER, None),
         ("TI=1 → LDTR", "현재 태스크의 LDT 선택", K.PAPER, None),
         ("LDT[2].base = 0", "설명자 조회 (06·13장)", K.TEAL, None),
         ("0 + 0x1234", "= 선형 주소 0x1234", K.ORANGE, None),
-        ("CR3 · 페이지 테이블", "물리 주소 — 07회차", None, K.ORANGE),
+        ("CR3 · 페이지 테이블", "물리 주소 — 08회차", None, K.ORANGE),
     ]
     for i, (t, s, fill, edge) in enumerate(chain):
         x = 1100 + i * 6350
@@ -459,9 +459,9 @@ def populate(d):
         ("커널 세그먼트 — base 0",
          "GDT 1·2번(base=0, 16MB)\n선형 주소 = 오프셋 그대로\n\nhead.s:235-236 (12장 해독)"),
         ("사용자 세그먼트 — LDT",
-         "base = 태스크 시작 주소\ntask 0은 0 · 자식은 nr*0x4000000\n(fork.c:54-55, 06회차)\nlimit 640KB (sched.h:111)"),
+         "base = 태스크 시작 주소\ntask 0은 0 · 자식은 nr*0x4000000\n(fork.c:54-55, 07회차)\nlimit 640KB (sched.h:111)"),
     ], y=8300, h=5500)
-    d.banner(p, "오늘은 선형 주소까지 — 선형→물리(페이징)은 07회차가 연다 · 이 그림은 41장 답에서 재사용")
+    d.banner(p, "오늘은 선형 주소까지 — 선형→물리(페이징)은 08회차가 연다 · 이 그림은 41장 답에서 재사용")
 
     # ── 상태도 19 · 배경 20 · 코드 21 · 비교 22 · 배경 23 · 상태도 24 ─
     # 19 상태 변화도 1
@@ -649,7 +649,7 @@ def populate(d):
         ["b main", "main 에 중단점 — 원본 기준 init/main.c:104", "시연 A-1 (31장)"],
         ["c (continue)", "중단점까지 실행", "31 · 36장"],
         ["si / n", "한 명령씩(si) / 한 줄씩(n) 실행", "시연 C-3 (39장)"],
-        ["bt", "백트레이스 — 호출 프레임", "08회차에서 사용"],
+        ["bt", "백트레이스 — 호출 프레임", "09회차에서 사용"],
         ["finish", "현재 함수 끝까지 실행 후 복귀", "시연 B-3 (36장)"],
     ], row_h=1080, size=14)
     d.banner(p, "실행 제어 — b · c · si/n · bt · finish — 이것만으로 오늘 시연 전부를 돌린다")
@@ -983,7 +983,7 @@ def populate(d):
         ["GDT·LDT·IDT 메모리 덤프 (35–38장)",
          "권한 검사 max(CPL,RPL) ≤ DPL 등 (23장 — 명세)"],
         ["선택자 값 변화 ds 0 → 0x10 (39장)",
-         "페이징 선형→물리 동작 (07회차)"],
+         "페이징 선형→물리 동작 (08회차)"],
     ], row_h=1250, size=14)
     para(d, p, 1100, 11100, 31500, 3000,
          "말할 때 구분한다 — '우리가 본 것' / '코드가 그렇게 쓰여 있다' / '아키텍처가 그렇게 정의한다'.\n"
@@ -992,13 +992,13 @@ def populate(d):
 
     # 41 답 1
     p = d.slide("답 1: 선택자가 주소가 되는 법", K.S_ANS,
-                "06·11–12·18장 종합 — include/linux/sched.h:123-133 · kernel/fork.c:54-55 (06회차 예고)")
+                "06·11–12·18장 종합 — include/linux/sched.h:123-133 · kernel/fork.c:54-55 (07회차 예고)")
     chain = [
         ("0x17 : 0x1234", "논리 주소"),
         ("index 2 · TI=1", "LDTR → 현재 LDT"),
         ("LDT[2].base", "설명자에서 base"),
         ("base + 0x1234", "= 선형 주소"),
-        ("CR3 · 페이지 테이블", "07회차"),
+        ("CR3 · 페이지 테이블", "08회차"),
     ]
     for i, (t, s) in enumerate(chain):
         x = 1100 + i * 6350
@@ -1013,7 +1013,7 @@ def populate(d):
          "선형 주소 = 오프셋 그대로 · 640KB"),
         ("다른 태스크 (fork)",
          "base = nr × 0x4000000 (64MB 칸)\n\n"
-         "fork.c:54-55 set_base(p->ldt[1..2])\n— 06회차가 읽는다"),
+         "fork.c:54-55 set_base(p->ldt[1..2])\n— 07회차가 읽는다"),
     ], y=7500, h=5600)
     d.banner(p, "선택자는 색인 → 설명자가 base → base+오프셋 = 선형 주소 — 핵심 질문 1의 답")
 
@@ -1025,7 +1025,7 @@ def populate(d):
         ["레지스터 — 선택자(cs·ds) · CR0 · EFLAGS (32장)",
          "세그먼트 캐시 — base·limit·속성 (19·39장)"],
         ["스택 — 복귀 주소 · 인자 (33장)",
-         "TLB — 페이지 변환 캐시 (07회차)"],
+         "TLB — 페이지 변환 캐시 (08회차)"],
         ["설명표 — GDT·LDT·IDT 메모리 덤프 (35–38장)",
          "CPU 내부 권한 검사 과정 (23장 — 결과만 폴트로 보임)"],
     ], row_h=1300, size=14)

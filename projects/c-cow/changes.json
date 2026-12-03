@@ -1,0 +1,5 @@
+{"starter":[],"solution":[
+  {"path":"mm/memory.c","before":"void un_wp_page(unsigned long * table_entry)","after":"unsigned long lab_c_copies = 0;\nunsigned long lab_c_reuses = 0;\n\nvoid un_wp_page(unsigned long * table_entry)"},
+  {"path":"mm/memory.c","before":"\t\t*table_entry |= 2;","after":"\t\tlab_c_reuses++;\n\t\t*table_entry |= 2;"},
+  {"path":"mm/memory.c","before":"\tcopy_page(old_page,new_page);","after":"\tlab_c_copies++;\n\tcopy_page(old_page,new_page);"}
+]}

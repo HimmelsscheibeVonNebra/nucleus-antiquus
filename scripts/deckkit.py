@@ -12,7 +12,7 @@ scripts/make_NN_<slug>.py 계열이 import 한다. 회차별 스크립트 구조
         no="02",                       # 두 자리 회차 번호
         total=46,                      # 총 장수 (계획 §2 표 행 수와 일치해야 한다)
         slug="02-protected-mode",      # output/<slug>.pptx
-        part_no="A", part="«입문·부팅»",   # 15회차 지도 7파트
+        part_no="A", part="«입문·부팅»",   # 20회차 지도 7파트
         title="02. x86 보호 모드와 소스 읽기 도구",
         question="선택자 하나가 어떻게 주소가 되는가? …",   # 핵심 질문 원문
         done=1,                        # 오늘 이전에 완료된 회차 수
@@ -54,6 +54,7 @@ import time
 from pathlib import Path
 
 import uno
+from course_structure import COURSE_TOTAL, PARTS, references, session_for_course, roadmap_texts
 from com.sun.star.beans import PropertyValue
 from com.sun.star.connection import NoConnectException
 
@@ -64,9 +65,7 @@ LINE = 0x2A4653
 FONT = "Noto Sans CJK KR"
 STAGES = ["질문", "지도", "배경", "코드", "상태도", "비교", "시연", "정답", "확인", "정리"]
 (S_Q, S_MAP, S_BG, S_CODE, S_STATE, S_CMP, S_DEMO, S_ANS, S_QUIZ, S_WRAP) = range(10)
-PARTS = [("A", "«입문·부팅»", 3), ("B", "«실행의 길»", 3), ("C", "«메모리»", 2),
-         ("D", "«프로그램의 일생»", 2), ("E", "«파일·저장»", 2), ("F", "«터미널»", 1),
-         ("G", "«종합·실습»", 2)]
+ROW1_PARTS = 4             # 로드맵 1행 = 파트 A–D (01–16), 2행 = E–G (17–27)
 SUBS = [("proc", "프로세스 (kernel/", "sched.c fork.c\nexit.c signal.c"),
         ("mm", "메모리 (mm/", "memory.c\npage.s"),
         ("fs", "파일 시스템 (fs/", "namei.c inode.c\nbuffer.c exec.c"),
@@ -105,6 +104,48 @@ def text_width(text, size):
     return width
 
 
+def _block_state(raw, in_block):
+    """한 줄을 지난 뒤 /* */ 블록 주석 안에 있는지 (문자열 리터럴은 무시하는 단순 판정)."""
+    i = 0
+    while i < len(raw):
+        if in_block:
+            j = raw.find("*/", i)
+            if j < 0:
+                return True
+            in_block, i = False, j + 2
+        else:
+            j = raw.find("/*", i)
+            k = raw.find("//", i)
+            if k >= 0 and (j < 0 or k < j):
+                return False
+            if j < 0:
+                return False
+            in_block, i = True, j + 2
+    return in_block
+
+
+def _strip_comments(raw, in_block, as86):
+    """주석을 지운 코드 부분만 남긴다. C/gas: /* */·// , as86: ! 이후."""
+    if as86:
+        return raw.split("!", 1)[0]
+    out, i = [], 0
+    while i < len(raw):
+        if in_block:
+            j = raw.find("*/", i)
+            if j < 0:
+                break
+            in_block, i = False, j + 2
+        else:
+            j = raw.find("/*", i)
+            k = raw.find("//", i)
+            if k >= 0 and (j < 0 or k < j):
+                out.append(raw[i:k]); break
+            if j < 0:
+                out.append(raw[i:]); break
+            out.append(raw[i:j]); in_block, i = True, j + 2
+    return "".join(out)
+
+
 def fit_size(text, size, width, min_size=11):
     while size > min_size and text_width(text, size) > width / 1.12:
         size -= 1
@@ -117,6 +158,7 @@ class Deck:
         self.S = session
         self.pages = doc.getDrawPages()
         self.count = 0
+        self.legacy_references = False
         first = self.pages.getByIndex(0)
         while first.getCount():
             first.remove(first.getByIndex(0))
@@ -144,6 +186,8 @@ class Deck:
         return shape
 
     def text(self, page, x, y, w, h, text, size=20, color=PAPER, bold=False, mono=False):
+        if self.legacy_references and not mono:
+            text = references(text)
         shape = self.doc.createInstance("com.sun.star.drawing.TextShape")
         shape.setPosition(uno.createUnoStruct("com.sun.star.awt.Point", x, y))
         shape.setSize(uno.createUnoStruct("com.sun.star.awt.Size", w, h))
@@ -187,7 +231,7 @@ class Deck:
             self.text(page, 1100, 16850, 29500, 750, note, 10, MUTED)
         self.shape(page, 1100, 17750, 31500, 35, LINE)
         self.text(page, 1100, 18000, 24000, 600,
-                  f"Linux 0.11 커널 강좌 · {s['no']}/15 · {s['slug']}", 10, MUTED)
+                  f"Linux 0.11 커널 강좌 · {s['no']}/{COURSE_TOTAL} · {s['slug']}", 10, MUTED)
         self.text(page, 30200, 17950, 2400, 650,
                   f"{number:02d} / {s['total']}", 13, TEAL)
         return page
@@ -234,12 +278,15 @@ class Deck:
         lines = (ROOT / path).read_text().splitlines()
         limit = min(76, 18000 // int(size * 27.5))
         shown = []
+        as86 = Path(path).name in ("bootsect.s", "setup.s")   # as86 문법: ! 가 주석
+        # 인용 시작 전에 이미 블록 주석 안인지 계산한다
+        in_block = False
+        for raw in lines[:start - 1]:
+            in_block = _block_state(raw, in_block)
         for i in range(start, end + 1):
-            line = lines[i - 1].expandtabs(4)
-            for marker in ("!", "/*", "//"):   # as86(!)·gas(/*)·C(//) 주석 제거
-                line = line.split(marker, 1)[0]
-            if line.lstrip().startswith("*"):  # 블록 주석 연속 줄
-                line = ""
+            raw = lines[i - 1].expandtabs(4)
+            line = _strip_comments(raw, in_block, as86)
+            in_block = _block_state(raw, in_block)
             entry = f"{i:3}  {line}".rstrip()
             if len(entry) > limit:
                 entry = entry[:limit - 2].rstrip() + " …"
@@ -323,7 +370,8 @@ class Deck:
 def title_slide(d):
     s = d.S
     p = d.slide(s["title"], None,
-                "1991년 12월 공개 — 이 강의의 모든 줄 번호와 동작은 Linux 0.11 기준",
+                ("Linux 0.11 lab 파생 커널 수정 실습 — 기준 동작과 변경 동작을 구분한다"
+                 if s.get("practice") else "1991년 12월 공개 — 이 강의의 모든 줄 번호와 동작은 Linux 0.11 기준"),
                 show_title=False)
     d.shape(p, 27600, 900, 4800, 2100, ORANGE)
     d.text(p, 27850, 1200, 4400, 900, "Linux 0.11", 24, INK, True)
@@ -333,13 +381,18 @@ def title_slide(d):
     qsize = fit_size(s["question"], 26, 29500, min_size=18)
     d.text(p, 1100, 8300, 30000, 1500, s["question"], qsize, ORANGE, True)
     d.text(p, 1100, 10000, 30000, 900,
-           "Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)", 17, MUTED)
+           ("src/ 원본 인용 · 실행은 build/practices/의 lab 파생본 (QEMU i386)"
+            if s.get("practice") else "Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)"), 17, MUTED)
     d.text(p, 1100, 11200, 30000, 900,
-           f"{s['no']}/15 · 파트 {s['part_no']} {s['part']}", 17, TEAL, True)
-    d.text(p, 1100, 13000, 30000, 3200,
-           "현대 커널 자료와의 혼동을 막는다 — 현대 이야기가 나올 때마다\n"
-           "'Linux 0.11에는 없다 / 다르다'고 명시한다.\n"
-           "코드 인용 줄 번호는 모두 src/ 원본 기준, 실행 화면은 lab/ 수정본이다.", 18, PAPER)
+           f"{s['no']}/{COURSE_TOTAL} · 파트 {s['part_no']} {s['part']}", 17, TEAL, True)
+    body = ("src/는 읽기 기준, 직접 수정할 코드는 work 사본이다.\n"
+            "새 시스템 콜·계측·수정 예제는 Kernel.org 원본에 없는 실습 추가분이다.\n"
+            "실측 화면·반환값·커널 해시를 기준본과 비교하여 확인한다."
+            if s.get("practice") else
+            "현대 커널 자료와의 혼동을 막는다 — 현대 이야기가 나올 때마다\n"
+            "'Linux 0.11에는 없다 / 다르다'고 명시한다.\n"
+            "코드 인용 줄 번호는 모두 src/ 원본 기준, 실행 화면은 lab/ 수정본이다.")
+    d.text(p, 1100, 13000, 30000, 3200, body, 18, PAPER)
 
 
 def question_slide(d, note=""):
@@ -364,12 +417,16 @@ def question_slide(d, note=""):
 
 def roadmap_slide(d):
     s = d.S
+    today_line, next_lines = roadmap_texts(int(s["no"]))
     p = d.slide("과정 로드맵 — 오늘의 위치", None,
                 f"완료 {s['done']}회차 · 회차가 지날수록 이 지도가 채워진다 (공통 규격 §2)")
     d.text(p, 1100, 3880, 31500, 700,
-           f"15회차 · 7개 파트 — 오늘은 파트 {s['part_no']} {s['part']} · {s['no']}/15",
+           f"{COURSE_TOTAL}회차 · 7개 파트 — 오늘은 파트 {s['part_no']} {s['part']} · {s['no']}/{COURSE_TOTAL}",
            14, TEAL, True)
-    box_w, box_gap, part_gap = 1850, 380, 1300
+    box_gap, part_gap = 250, 1100
+    row_count = sum(n for _, _, n in PARTS[:ROW1_PARTS])
+    box_w = min(1850, (31500 - (row_count - ROW1_PARTS) * box_gap
+                          - (ROW1_PARTS - 1) * part_gap) // row_count)
     today = int(s["no"])
 
     def draw_row(parts, y, start_no):
@@ -401,23 +458,24 @@ def roadmap_slide(d):
             x += w + part_gap
         return boxes
 
-    b1 = draw_row(PARTS[:4], 5150, 1)
-    b2 = draw_row(PARTS[4:], 8900, 11)
+    row1_count = sum(n for _, _, n in PARTS[:ROW1_PARTS])
+    b1 = draw_row(PARTS[:ROW1_PARTS], 5150, 1)
+    b2 = draw_row(PARTS[ROW1_PARTS:], 8900, row1_count + 1)
     boxes = {**b1, **b2}
 
     def arrow(a, b):
         if a in boxes and b in boxes:
             (ax, ay), (bx, by) = boxes[a], boxes[b]
             if ay == by and bx > ax:
-                d.text(p, ax + box_w + 20, ay + 480, 340, 500, "▶", 9, ORANGE, True)
+                d.text(p, ax + box_w + 20, ay + 480, 340, 500, ">", 9, ORANGE, True)
 
     arrow(today - 1, today)
     arrow(today, today + 1)
-    row1 = today <= 10
+    row1 = today <= row1_count
     d.text(p, 1100, 6750 if row1 else 10450, 23000, 1200,
-           s["today_line"], 16, ORANGE, True)
+           today_line, 16, ORANGE, True)
     d.text(p, 1100, 11100 if row1 else 11900, 31500, 3400,
-           "\n".join(s["next_lines"]), 15, PAPER)
+           "\n".join(next_lines), 15, PAPER)
     d.text(p, 15800, 15600, 3600, 600, "■ 완료", 12, TEAL, True)
     d.text(p, 19400, 15600, 3600, 600, "▶ 오늘", 12, ORANGE, True)
     d.text(p, 23000, 15600, 9600, 600, "□ 이후 · Linux 0.11 커널 강좌", 12, MUTED)
@@ -518,7 +576,7 @@ def build_frame(d):
 
 def run(ns, output_dir=None):
     """UNO로 덱을 만들어 output/<slug>.pptx 로 저장한다. ns = deck 모듈의 globals()."""
-    session = ns["SESSION"]
+    session = session_for_course(ns["SESSION"])
     out = Path(output_dir) if output_dir else ROOT / "output"
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nucleus-slides-") as temp:
@@ -553,6 +611,7 @@ def run(ns, output_dir=None):
                                                (prop("Hidden", True),))
             deck = Deck(doc, session)
             build_frame(deck)
+            deck.legacy_references = bool(session.get("source_slug"))
             ns["populate"](deck)
             target = (out / f"{session['slug']}.pptx").resolve()
             doc.storeToURL(target.as_uri(),

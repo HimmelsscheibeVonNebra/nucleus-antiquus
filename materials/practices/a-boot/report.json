@@ -1,0 +1,39 @@
+{
+  "project": "a-boot",
+  "results": [
+    {
+      "variant": "baseline",
+      "kernel": "build/practices/_baseline/kernel-1a0637ce8aa2",
+      "kernel_sha256": "3941602e1c27d3f92a6ffc75343d15129467f1e37c67e1a017ba2e043e4dbe62",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "1a0637ce8aa217d7b956115063872e13905d10dee73a6115d62175a7f1d358cc",
+      "timestamp": "2026-11-18T15:44:08.139010+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n",
+      "compile": "",
+      "vga": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n",
+      "before": {},
+      "after": {},
+      "passed": true
+    },
+    {
+      "variant": "reference",
+      "kernel": "build/practices/a-boot/reference-1f356eb7a934",
+      "kernel_sha256": "c83ce7ea2dc5c4430c117f03a0cb6fc32f0894f523e0fd5c15b95b4846e8f57e",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "f3b5fe647bf54e6175502fe0b893ace7c9a33aedb7d6c4ff09e7b9abe0e1dd89",
+      "timestamp": "2026-11-18T15:44:20.710389+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nLAB_A: initialized mem=16646144\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:003F\n[/usr/root]#\n\n\n\n\n\n\n\n\n",
+      "compile": "",
+      "vga": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nLAB_A: initialized mem=16646144\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:003F\n[/usr/root]#\n\n\n\n\n\n\n\n\n",
+      "before": {
+        "lab_a_ready": 1
+      },
+      "after": {
+        "lab_a_ready": 1
+      },
+      "passed": true
+    }
+  ]
+}

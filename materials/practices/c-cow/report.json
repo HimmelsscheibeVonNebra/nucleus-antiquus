@@ -1,0 +1,45 @@
+{
+  "project": "c-cow",
+  "results": [
+    {
+      "variant": "baseline",
+      "kernel": "build/practices/_baseline/kernel-1a0637ce8aa2",
+      "kernel_sha256": "3941602e1c27d3f92a6ffc75343d15129467f1e37c67e1a017ba2e043e4dbe62",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "1a0637ce8aa217d7b956115063872e13905d10dee73a6115d62175a7f1d358cc",
+      "staged_disk_sha256": "5125833f65299fedce02c0353e05472372f5ea7686b6ab3326e4c25771e4b2c9",
+      "guest_source_sha256": "1782c26b5cc67abc913fb1aa7a0e5285889ce580f78159257dcac68d123ac079",
+      "timestamp": "2026-11-18T16:01:22.141573+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n",
+      "compile": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]# gcc -o /tmp/practice /lab_c.c; echo COMPILE_OK:$?\nCOMPILE_OK:0\n[/usr/root]#\n\n\n\n\n\n\n\n",
+      "vga": "[/usr/root]# /tmp/practice; echo RUN_DONE:$?\nLAB_C child=2\nLAB_C parent=1 status=0000\nLAB_C=PASS\nRUN_DONE:0\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "before": {},
+      "after": {},
+      "passed": true
+    },
+    {
+      "variant": "reference",
+      "kernel": "build/practices/c-cow/reference-65d0dd3d7506",
+      "kernel_sha256": "c6299983d796137bc9e902663d847bd479c49d29ac5073870a00cfe88f078197",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "72c002d678981bc8f0d91634b511dc995fa103985859d40c6252a2a9be4d93ed",
+      "staged_disk_sha256": "5125833f65299fedce02c0353e05472372f5ea7686b6ab3326e4c25771e4b2c9",
+      "guest_source_sha256": "1782c26b5cc67abc913fb1aa7a0e5285889ce580f78159257dcac68d123ac079",
+      "timestamp": "2026-11-18T16:01:42.040671+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n",
+      "compile": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]# gcc -o /tmp/practice /lab_c.c; echo COMPILE_OK:$?\nCOMPILE_OK:0\n[/usr/root]#\n\n\n\n\n\n\n\n",
+      "vga": "[/usr/root]# /tmp/practice; echo RUN_DONE:$?\nLAB_C child=2\nLAB_C parent=1 status=0000\nLAB_C=PASS\nRUN_DONE:0\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "before": {
+        "lab_c_copies": 70,
+        "lab_c_reuses": 68
+      },
+      "after": {
+        "lab_c_copies": 95,
+        "lab_c_reuses": 100
+      },
+      "passed": true
+    }
+  ]
+}

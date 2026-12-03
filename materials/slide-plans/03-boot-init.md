@@ -3,7 +3,7 @@
 - 기준: materials/course-plan.md `# 03. 부팅과 커널 초기화` 절 · 공통 규격: materials/slide-plans/00-common.md
 - 산출물: output/03-boot-init.pptx (PPTX 하나뿐 — CLAUDE.md)
 - 장수: 기존 계획 40장 → 이 계획 47장 (+7)
-- 로드맵 위치: 파트 A «입문·부팅» · 03/15
+- 로드맵 위치: 파트 A «입문·부팅» · 03/20
 
 ## 1. 회차 개요
 
@@ -71,7 +71,7 @@
 | kernel/blk_drv/hd.c | 343-349 | hd_init: 게이트 0x2E, IRQ2/14 해제 |
 | kernel/blk_drv/floppy.c | 457-462 | floppy_init: 게이트 0x26, IRQ6 해제 |
 | kernel/system_call.s | 80-94 | _system_call 진입(04회차 본편, 오늘은 fork가 도달하는 곳만) |
-| kernel/system_call.s | 208-219 | _sys_fork → copy_process (06회차 예고) |
+| kernel/system_call.s | 208-219 | _sys_fork → copy_process (07회차 예고) |
 | kernel/sched.c | 144-149 | sys_pause: TASK_INTERRUPTIBLE + schedule() |
 
 **상태 변화도 / 모드·선택지 비교 범위** (원문 계승, 슬라이드 번호는 이 계획 기준)
@@ -83,13 +83,13 @@
 
 ## 2. 전체 슬라이드 목록
 
-공통 프레임(00-common §1·§3): 전 슬라이드 푸터 `Linux 0.11 커널 강좌 · 03/15 · 03-boot-init` + `MM / 47`, 본문(05번부터) 상단 10단계 미니 지도, 코드 캡션은 `src/` 기준.
+공통 프레임(00-common §1·§3): 전 슬라이드 푸터 `Linux 0.11 커널 강좌 · 03/20 · 03-boot-init` + `MM / 47`, 본문(05번부터) 상단 10단계 미니 지도, 코드 캡션은 `src/` 기준.
 
 | 번호 | 제목 | 유형 | 내용 상세 | 근거 소스 (src/) | 시각자료·캡처 |
 |---|---|---|---|---|---|
-| 01 | 03. 부팅과 커널 초기화 | 표지 | 대제목 `03. 부팅과 커널 초기화`, 부제 = 핵심 질문 "부트 섹터 512바이트에서 main()까지 CPU 상태는 어떻게 바뀌는가?" · 우상단 `Linux 0.11` 배지 + `1991`(ORANGE 채움·PAPER 글자) · 부제 아래 `Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)` · 회차 정보 `03/15 · 파트 A «입문·부팅»` · 네 비트(PE/PG/IF/CPL)를 오늘의 추적 대상으로 제시(구 01 계승) | —(표지, 인용 없음) | 배지(00-common §1) |
+| 01 | 03. 부팅과 커널 초기화 | 표지 | 대제목 `03. 부팅과 커널 초기화`, 부제 = 핵심 질문 "부트 섹터 512바이트에서 main()까지 CPU 상태는 어떻게 바뀌는가?" · 우상단 `Linux 0.11` 배지 + `1991`(ORANGE 채움·PAPER 글자) · 부제 아래 `Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)` · 회차 정보 `03/20 · 파트 A «입문·부팅»` · 네 비트(PE/PG/IF/CPL)를 오늘의 추적 대상으로 제시(구 01 계승) | —(표지, 인용 없음) | 배지(00-common §1) |
 | 02 | 핵심 질문과 오늘의 길 | 질문 | 핵심 질문 1문장 큰 글씨(원문 그대로) · 오늘의 길 = 10단계 미니 지도를 본문 크기로, 이 회차는 10단계 전부를 밟는다 — 상태도 19·25·36, 비교 07·31·32, 시연 37-42, 정답 45, 확인 44 · 예고: 강의 끝에 상태 변화 표(36)와 GDB 시연 A/B/C로 네 비트의 전환을 눈으로 확인 · 추적 대상 네 비트 재확인 PE/PG/IF/CPL | —(핵심 질문 원문) | 10단계 미니 지도(00-common §3) |
-| 03 | 과정 로드맵 — 오늘의 위치 | 로드맵 | 15회차 7파트 타임라인 골격에서 파트 A «입문·부팅» 묶음 표시 · 완료 TEAL: 01 CPU·어셈블리, 02 보호 모드 · 오늘 ORANGE + 굵은 테두리: 03 — 파트 A의 마지막 회차 · 이후 MUTED: 04–15 · 오늘 한 줄 문구 + 앞→오늘·오늘→뒤 연결 화살표 2개(문구는 §3 명세) · 구 02 "15회차 지도" 내용(02 표 구조 → 03 표가 만들어지는 때 → 04 게이트 통과) 흡수 | —(로드맵 골격: 00-common §2) | 로드맵 도형(§3 명세) |
+| 03 | 과정 로드맵 — 오늘의 위치 | 로드맵 | 20회차 7파트 타임라인 골격에서 파트 A «입문·부팅» 묶음 표시 · 완료 TEAL: 01 CPU·어셈블리, 02 보호 모드 · 오늘 ORANGE + 굵은 테두리: 03 — 파트 A의 마지막 회차 · 이후 MUTED: 04–20 · 오늘 한 줄 문구 + 앞→오늘·오늘→뒤 연결 화살표 2개(문구는 §3 명세) · 구 02 "과정 지도" 내용(02 표 구조 → 03 표가 만들어지는 때 → 04 게이트 통과) 흡수 | —(로드맵 골격: 00-common §2) | 로드맵 도형(§3 명세) |
 | 04 | 커널 전체 구조 — 오늘의 범위 | 구조 | Linux 0.11 전체 구조도에서 오늘 파일 4개 TEAL 강조: boot/bootsect.s, boot/setup.s, boot/head.s, init/main.c · 오늘의 데이터 흐름 화살표 ORANGE: ROM BIOS → bootsect.s → setup.s → head.s → main() · 누적 강조(옅은 TEAL) 01–02 영역: 01의 boot/setup.s·boot/head.s·init/main.c 개관, 02의 include/linux/head.h·include/asm/system.h·include/linux/sched.h(GDT/LDT·TSS 도구) · 나머지 상자는 MUTED 실루엣, 계층 경계 CPL·IRQ 라벨 유지 | —(구조도 골격: 00-common §2) | 구조도 도형 + 부팅 경로 경유지(§3 명세) |
 | 05 | 디스크 이미지의 배치 | 배경 | Makefile:41-42 `tools/build bootsect setup system` — 이미지가 이 순서로 디스크에 놓인다 · 그림: 섹터 1 bootsect(510바이트 + 0xAA55 부트 섹터 서명, bootsect.s:249-253 `.org 508` root_dev, boot_flag 0xAA55) · 섹터 2-5 setup(SETUPLEN 4섹터) · 섹터 6부터 system(head.s + main.c) · 오늘 강의 = 이 세 덩어리가 각각 어디로 옮겨져 실행되는가 | Makefile:41-43 · boot/bootsect.s:34-43, 249-253 | 디스크 이미지 배치 그림 |
 | 06 | 메모리 지도 (적재 전후) | 배경 | 그림 적재 전: 0x7c00 bootsect(BIOS가 내려놓음) · 그림 적재 후: 0x90000 bootsect(자기 복사), 0x90200 setup, 0x10000 system → setup이 0x00000으로 이동 · 0x90000-0x901FF BIOS 파라미터 영역, 0x9FF00 스택(0x9000:0xFF00) · bootsect.s:34-39 상수 인용: SETUPLEN 4, BOOTSEG 0x07c0, INITSEG 0x9000, SETUPSEG 0x9020, SYSSEG 0x1000 | boot/bootsect.s:34-43, 46-62 · boot/setup.s:113-126 | 메모리 지도 그림(적재 전/후 나란히) |
@@ -118,10 +118,10 @@
 | 29 | trap_init | 코드 | traps.c:181-208 코드 — 0-16 트랩/시스템 게이트 개별 설치 · 17-47 reserved로 채운 뒤 45(irq13), 39(parallel)만 덮음 · IRQ2/IRQ13 마스크 해제(205-206) · 게이트 3종(set_trap/set_intr/set_system)의 차이는 슬라이드 32 비교 3에서 · 캡션 src/kernel/traps.c:181-208 · (구 26 후반 분할) | kernel/traps.c:181-208 | 예외 번호 표(0-16, 45, 39) |
 | 30 | sched_init | 코드 | sched.c:385-412 코드 — GDT 4·5번에 TSS0/LDT0 설치(02회차 30장 캡처 재사용) · task[1..63]=NULL, NT 클리어, `ltr(0)`/`lldt(0)` · 8253 타이머: LATCH = 1193180/HZ(sched.c:46) · 게이트 0x20(timer) 설치 + IRQ0 마스크 해제(410) · 게이트 0x80(system_call, DPL3) 설치(411) — 04회차 연결고리 · 캡션 src/kernel/sched.c:385-412 | kernel/sched.c:385-412, 46, 53-72 | 02회차 30장 GDT 캡처 재사용 |
 | 31 | 비교 2: IRQ 0~15 전체와 열리는 순서 | 비교 | 표 16행(IRQ 0~15) — 마스크 초기값: setup.s:176-179에서 전부 1(차단) · 어느 함수가 어느 비트를 0으로 여는가: IRQ0 타이머(sched.c:410), IRQ1 키보드(console.c:684), IRQ2 캐스케이드(traps.c:205, hd.c:347), IRQ3/4 시리얼(serial.c:43), IRQ6 플로피(floppy.c:461), IRQ13 FPU(traps.c:206), IRQ14 HD(hd.c:348) · 나머지(5,7,8-12,15)는 마스크 유지 명시 · 열린 IRQ와 설치된 게이트 번호(0x20+n)·게이트 종류(intr/trap)를 같은 표에 | boot/setup.s:176-179 · kernel/sched.c:410 · kernel/chr_drv/console.c:683-684 · kernel/traps.c:205-206 · kernel/blk_drv/hd.c:346-348 · kernel/chr_drv/serial.c:37-44 · kernel/blk_drv/floppy.c:457-462 | IRQ 0~15 비교 표(16행) |
-| 32 | 비교 3: main()이 설치하는 게이트 3종 | 비교 | set_trap_gate(type 15, DPL 0) / set_intr_gate(type 14, DPL 0) / set_system_gate(type 15, DPL 3) — 세 매크로 전부 · 어느 함수가 어느 것을 쓰는지: traps.c:185-207, sched.c:409-411, hd.c:346, floppy.c:460, serial.c:39-40, console.c:683 · 02회차의 게이트 비교를 "누가 언제"로 확장 · "왜 timer는 intr, 키보드는 trap인가"는 04·13회차로 넘김(사실만 표시) | kernel/traps.c:185-207 · kernel/sched.c:409-411 · kernel/blk_drv/hd.c:346 · kernel/blk_drv/floppy.c:460 · kernel/chr_drv/serial.c:39-40 · kernel/chr_drv/console.c:683 | 게이트 3종 비교 표 |
-| 33 | buffer_init·hd_init·floppy_init | 코드 | buffer.c:348-381 — 버퍼 헤더는 앞에서, 데이터 블록은 buffer_end에서 거꾸로 연결 · 640KB-1MB 구멍 회피(372-373), hash_table 초기화 · hd.c:343-349 — 게이트 0x2E, IRQ2/14 해제 · floppy.c:457-462 — 게이트 0x26, IRQ6 해제 · 상세는 11회차 — 오늘은 "범주표의 칸을 채우는" 관찰만 · 캡션 src/fs/buffer.c:348-381 | fs/buffer.c:348-381 · kernel/blk_drv/hd.c:343-349 · kernel/blk_drv/floppy.c:457-462 | 버퍼 헤더/데이터 대칭 연결 그림 |
+| 32 | 비교 3: main()이 설치하는 게이트 3종 | 비교 | set_trap_gate(type 15, DPL 0) / set_intr_gate(type 14, DPL 0) / set_system_gate(type 15, DPL 3) — 세 매크로 전부 · 어느 함수가 어느 것을 쓰는지: traps.c:185-207, sched.c:409-411, hd.c:346, floppy.c:460, serial.c:39-40, console.c:683 · 02회차의 게이트 비교를 "누가 언제"로 확장 · "왜 timer는 intr, 키보드는 trap인가"는 04·17회차로 넘김(사실만 표시) | kernel/traps.c:185-207 · kernel/sched.c:409-411 · kernel/blk_drv/hd.c:346 · kernel/blk_drv/floppy.c:460 · kernel/chr_drv/serial.c:39-40 · kernel/chr_drv/console.c:683 | 게이트 3종 비교 표 |
+| 33 | buffer_init·hd_init·floppy_init | 코드 | buffer.c:348-381 — 버퍼 헤더는 앞에서, 데이터 블록은 buffer_end에서 거꾸로 연결 · 640KB-1MB 구멍 회피(372-373), hash_table 초기화 · hd.c:343-349 — 게이트 0x2E, IRQ2/14 해제 · floppy.c:457-462 — 게이트 0x26, IRQ6 해제 · 상세는 13회차 — 오늘은 "범주표의 칸을 채우는" 관찰만 · 캡션 src/fs/buffer.c:348-381 | fs/buffer.c:348-381 · kernel/blk_drv/hd.c:343-349 · kernel/blk_drv/floppy.c:457-462 | 버퍼 헤더/데이터 대칭 연결 그림 |
 | 34 | `sti()`와 move_to_user_mode | 코드 | main.c:136-137 — `sti()`(IF 0→1, system.h:16), `move_to_user_mode()` · system.h:1-14 — 0x17/esp/eflags/0x0f/1f push → iret → ds·es·fs·gs=0x17 · iret 프레임 그림(0x17, esp, eflags, 0x0f, 1f) · 상태: IF=1, CPL 0→3, CS 0x0008→0x000f, SS 0x10→0x17, ESP 값 그대로(같은 user_stack) · 캡션 src/include/asm/system.h:1-14 | init/main.c:136-137 · include/asm/system.h:1-14, 16-17 | move_to_user_mode iret 프레임 그림 |
-| 35 | 첫 fork()와 pause() | 코드 | main.c:23-26 `static inline _syscall0(int,fork)` / pause / setup / sync — 스택을 쓰지 않는 이유 주석(main.c:11-22: 커널 공간 fork는 COW 없음 → 스택 사용 금지) · unistd.h:133-145 `_syscall0`: `int $0x80`, eax=__NR_name · main.c:138-148 — 첫 `fork()`, 자식 `init()`, 부모 `for(;;) pause()` · system_call.s:80-94 진입(04회차 본편 — 오늘은 fork가 도착하는 곳만), system_call.s:208-219 `_sys_fork` → copy_process(06회차 예고) · sys_pause(sched.c:144-149): TASK_INTERRUPTIBLE + schedule() | init/main.c:23-26, 11-22, 138-148 · include/unistd.h:133-145 · kernel/system_call.s:80-94, 208-219 · kernel/sched.c:144-149 | — |
+| 35 | 첫 fork()와 pause() | 코드 | main.c:23-26 `static inline _syscall0(int,fork)` / pause / setup / sync — 스택을 쓰지 않는 이유 주석(main.c:11-22: 커널 공간 fork는 COW 없음 → 스택 사용 금지) · unistd.h:133-145 `_syscall0`: `int $0x80`, eax=__NR_name · main.c:138-148 — 첫 `fork()`, 자식 `init()`, 부모 `for(;;) pause()` · system_call.s:80-94 진입(04회차 본편 — 오늘은 fork가 도착하는 곳만), system_call.s:208-219 `_sys_fork` → copy_process(07회차 예고) · sys_pause(sched.c:144-149): TASK_INTERRUPTIBLE + schedule() | init/main.c:23-26, 11-22, 138-148 · include/unistd.h:133-145 · kernel/system_call.s:80-94, 208-219 · kernel/sched.c:144-149 | — |
 | 36 | 상태 변화도(종합): 부트 섹터에서 fork까지 | 상태도 | 원천 12행 표 전체(§4 상세 명세) — 단계 / PE / PG / IF / CPL / CS:EIP 위치 / 스택 / 전환 원인(줄) · 각 비트가 바뀌는 횟수를 세어 본다 — PE 1회, PG 1회, IF 2회, CPL 1회 · 값이 바뀌는 칸만 강조(TEAL 굵게), 유지 칸은 MUTED — 19·25에서 본 행의 합본 · 이 표가 핵심 질문의 답(슬라이드 45) 재료 | —(원천 상태 변화도 12행 표 — §4 명세) | 상태 변화 표·타임라인(12행 8열, §4 명세) |
 | 37 | 시연 A: QEMU `-S` 직후부터 setup까지 | 시연 | 명령: `qemu-system-i386 ... -s -S` + QEMU 모니터(`-monitor stdio` 또는 Ctrl-Alt-2), GDB `target remote :1234` · `b *0x7c00` → `c` → 모니터 `info registers` · `b *0x90200`(setup) → `c` → 모니터 `info registers` · 관찰: `CR0=` 비트0=0, `EFL=` IF 비트(0x200), `CS =07c0`/`9020`, `SS:SP` · 주의: SeaBIOS가 0x7c00으로 점프하는 방식은 BIOS 구현에 따라 CS:IP 표기가 다를 수 있음(각주) | —(lab/ 시연 — 원천 강사 시연 A) | — |
 | 38 | 캡처 A: 실주소 모드 레지스터 | 캡처 | (1) 정지 직후, (2) 0x7c00, (3) 0x90200에서의 `info registers` 3장 나란히 · 기대 출력: 0x7c00에서 CS=0x07c0(또는 0000:7c00 — BIOS 따라), 0x90200에서 CS=0x9020, 스택 0x9000:0xFF00(bootsect.s:61-62), IF=1(아직 cli 전) · 각주: QEMU 모니터 형식, lab/ 빌드 · QEMU i386 · GDB · 수정 없음 · 캡처 날짜 · (구 34에서 분할) | boot/bootsect.s:61-62 · boot/setup.s:109, 191-193 | materials/03-boot-init/captures/02-a1-reset-registers.png · 03-a2-bootsect-0x7c00.png · 04-a3-setup-0x90200.png |
@@ -139,16 +139,16 @@
 
 ### 슬라이드 03 로드맵 — 오늘 위치
 
-- 파트 배치: **파트 A «입문·부팅»(01·02·03)** — 오늘 03은 파트 A의 마지막 회차 / 파트 B «실행의 길»(04·05·06) / 파트 C «메모리» 이후 전부.
+- 파트 배치: **파트 A «입문·부팅»(01·02·03)** — 오늘 03은 파트 A의 마지막 회차 / 파트 B «실행의 길»(04·05·06·07) / 파트 C «메모리» 이후 전부.
 - 상태: 완료 TEAL = 01 CPU·어셈블리 입문과 부팅부터 셸까지, 02 x86 보호 모드와 소스 읽기 도구 · 오늘 ORANGE + 굵은 테두리 = 03 · 이후 MUTED = 04~15.
 - 오늘 한 줄 문구: "부트 섹터 512바이트에서 main()까지 — 네 비트 PE/PG/IF/CPL이 어느 명령에서 바뀌는지 줄 번호로 추적한다"
 - 02→03 연결 화살표 문구: "02: 선택자·GDT라는 표의 구조를 익혔다 → 03: 그 표가 만들어지는 때를 본다 — 02의 도구로 부팅 경로 전체를 정밀 추적, setup.s의 임시 표와 head.s의 표, '같은 표를 두 번 만드는' 이유까지"
 - 03→04 연결 화살표 문구: "03: main()이 초기화를 마치고 move_to_user_mode로 셸이 살아난다 → 04: 게이트 통과 — main이 끝난 뒤 셸의 write가 도착할 곳 = 오늘 sched_init이 연 게이트 0x80, 인터럽트·시스템 콜"
-- 완료·이후 회차 목록: 완료 01–02, 오늘 03, 이후 04–15. 우하단 범례(■ 완료 / ▶ 오늘 / □ 이후) + `Linux 0.11` 라벨.
+- 완료·이후 회차 목록: 완료 01–02, 오늘 03, 이후 04–20. 우하단 범례(■ 완료 / ▶ 오늘 / □ 이후) + `Linux 0.11` 라벨.
 
 ### 슬라이드 04 커널 구조도 — 오늘 범위
 
-- 하이라이트 파일(TEAL 진하게): boot/bootsect.s, boot/setup.s, boot/head.s, init/main.c. 구조도 골격(00-common §2)에는 boot/ 상자가 없으므로 하드웨어 경계선(IRQ 라벨 줄) 바로 위에 "부팅 경로" 경유지 3개(bootsect.s → setup.s → head.s)를 추가 도형으로 놓고 init/main.c는 공통 상자(main.c·printk)에서 진하게 강조. 이 경유지 표시는 이 회차가 처음이고 07회차(head.s 페이징)·14회차(종합)까지 재사용한다.
+- 하이라이트 파일(TEAL 진하게): boot/bootsect.s, boot/setup.s, boot/head.s, init/main.c. 구조도 골격(00-common §2)에는 boot/ 상자가 없으므로 하드웨어 경계선(IRQ 라벨 줄) 바로 위에 "부팅 경로" 경유지 3개(bootsect.s → setup.s → head.s)를 추가 도형으로 놓고 init/main.c는 공통 상자(main.c·printk)에서 진하게 강조. 이 경유지 표시는 이 회차가 처음이고 08회차(head.s 페이징)·19회차(종합)까지 재사용한다.
 - 오늘의 데이터 흐름 화살표(ORANGE, 출발→경유→도착): ROM BIOS(`int 0x19`) → boot/bootsect.s(0x7c00→0x90000) → boot/setup.s(0x90200) → boot/head.s(0x0) → init/main.c `main()` — 끝점을 사용자 공간 상자(init·sh)와 이어 주석 "move_to_user_mode 뒤 셸"(04회차 연결).
 - 누적 강조(옅은 TEAL, 01–02 완료 분): 01의 boot/setup.s·boot/head.s·init/main.c(개관) + 02의 include/linux/head.h·include/asm/system.h·include/linux/sched.h(GDT/LDT·TSS 도구). 오늘 파일과 겹치는 boot/head.s·init/main.c는 오늘 강조(진한 TEAL)로 덮어 씀.
 - 나머지 상자(진입 kernel/system_call.s·sys_call_table, kernel/, mm/, fs/ 나머지, blk_drv/, chr_drv/)는 MUTED 외곽선 실루엣. 계층 경계(CPL=3/0)·IRQ 하단 라벨(8259A PIC · 8253 타이머(IRQ 0) · 키보드(IRQ 1) · 하드디스크(IRQ 14))은 골격 그대로. 우하단 `Linux 0.11` 라벨.
@@ -158,10 +158,10 @@
 | 슬라이드 | 자료 이름 | 형식 | 내용 명세 | 재사용(이전 회차) |
 |---|---|---|---|---|
 | 02 | 오늘의 길 미니 지도 | 띠 도형 | 10단계 띠, 이 회차는 10단계 전부 강조(상태도 19·25·36, 비교 07·31·32, 시연 37-42, 정답 45) | 공통 프레임(00-common §3) |
-| 03 | 15회차 로드맵 | 도형 다이어그램 | 파트 A–G 골격, 완료 01–02·오늘 03(파트 A 마지막)·이후 04–15, 연결 화살표 2개 + 오늘 한 줄 문구 | 로드맵 골격 전 회차 공통 |
-| 04 | 커널 구조도 + 부팅 경로 | 도형 다이어그램 | 오늘 파일 4개 TEAL + ROM→bootsect→setup→head.s→main 화살표, 하드웨어 경계 위 '부팅 경로' 경유지 3개 추가 | 구조도 골격 전 회차 공통(경유지는 신규 — 07·14회차 재사용) |
+| 03 | 20회차 로드맵 | 도형 다이어그램 | 파트 A–G 골격, 완료 01–02·오늘 03(파트 A 마지막)·이후 04–20, 연결 화살표 2개 + 오늘 한 줄 문구 | 로드맵 골격 전 회차 공통 |
+| 04 | 커널 구조도 + 부팅 경로 | 도형 다이어그램 | 오늘 파일 4개 TEAL + ROM→bootsect→setup→head.s→main 화살표, 하드웨어 경계 위 '부팅 경로' 경유지 3개 추가 | 구조도 골격 전 회차 공통(경유지는 신규 — 07·19회차 재사용) |
 | 05 | 디스크 이미지 배치 그림 | 섹터 도식 | 섹터1 bootsect(510B+0xAA55) / 섹터2-5 setup(SETUPLEN 4) / 섹터6- system | 신규 |
-| 06 | 메모리 지도(적재 전후) | 메모리 맵 도식 | 0x7c00 → 0x90000 bootsect, 0x90200 setup, 0x10000 system → 0x00000 이동, 0x90000-0x901FF BIOS 파라미터, 0x9FF00 스택 | 신규(07회차 주소 변환에서 재활용) |
+| 06 | 메모리 지도(적재 전후) | 메모리 맵 도식 | 0x7c00 → 0x90000 bootsect, 0x90200 setup, 0x10000 system → 0x00000 이동, 0x90000-0x901FF BIOS 파라미터, 0x9FF00 스택 | 신규(08회차 주소 변환에서 재활용) |
 | 07 | 적재 단계 비교 표 | 표 | 3행 × 5축: 적재 주소 · 적재자 · 크기 제한 · 실행 모드 · 어셈블러 | 신규 |
 | 08 | 네 비트 참조표 | 표 | PE(CR0.0) · PG(CR0.31) · IF(EFLAGS.9) · CPL(CS.RPL) | 01회차 18장 재사용 |
 | 12 | read_it 흐름도 | 흐름 도식 | 64KB 경계 검사 · 트랙 단위 루프, "ES가 0x1000씩 전진"만 강조 | 신규 |
@@ -169,14 +169,14 @@
 | 19 | 상태 변화 표(중간 1) | 표/타임라인 | §4 하단 명세 표의 상단 6행(BIOS~`jmpi 0,8`) | 신규(36 종합 표의 부분) |
 | 22 | CR0 비트 분해 그림 | 비트 도식 | `andl $0x80000011`(PG,PE,ET 보존) · `orl $2`(MP), FPU 유무별 관찰 값(0x11/0x13/0x15) | 신규 |
 | 23 | main 진입 프레임 그림 | 스택 도식 | `pushl $0`×3, L6, _main → setup_paging의 `ret`가 pop | 신규 |
-| 24 | 페이지 테이블·덮어쓰기 그림 | 메모리 도식 | pg_dir~pg3 5페이지, pg_dir[0..3]=pgN+7, 16MB identity, pg_dir이 startup 코드를 덮어씀(head.s:10-12) | 신규(07회차 페이징 기초 자료) |
+| 24 | 페이지 테이블·덮어쓰기 그림 | 메모리 도식 | pg_dir~pg3 5페이지, pg_dir[0..3]=pgN+7, 16MB identity, pg_dir이 startup 코드를 덮어씀(head.s:10-12) | 신규(08회차 페이징 기초 자료) |
 | 25 | 상태 변화 표(중간 2) | 표/타임라인 | §4 하단 명세 표의 head~main 진입 행 | 19와 동일 형식 |
 | 26 | 메모리 경계 3구간 그림 | 메모리 맵 도식 | [0,1MB) 커널 / [1MB,buffer_end) 버퍼 / [main_memory_start,memory_end) 페이지 풀 | 06 그림 변형 |
 | 27 | 초기화 9함수 범주표 | 표 | 범주(메모리/게이트/장치/시간/스케줄러/버퍼/블록) × 채우는 자료구조 | 신규 |
 | 29 | 예외 번호 표 | 표 | 0-16 게이트 + 17-47 reserved + 45(irq13)·39(parallel) | 신규 |
 | 31 | IRQ 0~15 비교 표 | 표 | 16행: 마스크 초기값(setup.s:176-179 전부 1) → 여는 함수·줄, 게이트 번호(0x20+n)·종류, 미사용(5,7,8-12,15) 명시 | 신규 |
 | 32 | 게이트 3종 비교 표 | 표 | set_trap_gate / set_intr_gate / set_system_gate × 사용 함수·벡터 | 02회차 게이트 비교 확장 |
-| 33 | 버퍼 대칭 연결 그림 | 메모리 도식 | 헤더(앞) · 데이터(buffer_end에서 거꾸로) · 640KB-1MB 구멍 회피(372-373) | 신규(11회차 예고) |
+| 33 | 버퍼 대칭 연결 그림 | 메모리 도식 | 헤더(앞) · 데이터(buffer_end에서 거꾸로) · 640KB-1MB 구멍 회피(372-373) | 신규(13회차 예고) |
 | 34 | move_to_user_mode iret 프레임 그림 | 스택 도식 | push 0x17/esp/eflags/0x0f/1f → iret → ds·es·fs·gs=0x17 | 신규(04회차에서 재사용) |
 | 36 | 상태 변화 표·타임라인(종합) | 표+타임라인 | 12행 × 8열 전체 — 아래 상세 명세 | 19·25 합본, 이 강좌 전체에서 가장 중요한 1장 |
 | 38·40·42 | 캡처 게시 프레임 | 캡처 레이아웃 | 각주 5항목(lab/ 빌드 · QEMU i386 · GDB · 수정 없음/있음 · 캡처 날짜) + 모니터/GDB 형식 표기 | 공통 규칙(00-common §7) |
@@ -220,6 +220,8 @@
 | C | 08-c2-user-mode-registers.png | `b init/main.c:138`(lab 줄 번호 확인) → `c` → `info registers`, `x/8xw $esp` | cs=0x000f, ss=0x0017, IF=1, ESP는 move_to_user_mode 전후 같은 값(system.h:2,4) | 사전 캡처 3장 |
 | C | 09-c3-int80-entry-registers.png | `si`로 `int $0x80` 진입 직후 `info registers` | cs=0x0008, esp가 init_task 페이지 끝 근처(TSS esp0, sched.h:128), eax=fork 반환값은 `finish`로 확인 | 사전 캡처 3장 |
 
+**실측 반영 (2026-11-18)** — 위 계획 9장 대신 한 세션씩 묶은 실측 GDB 캡처 3장을 `scripts/qemu_shot.py gdb`(lab/ 빌드, QEMU i386 TCG, 모니터 대신 GDB `info registers eip cs ss esp eflags cr0 cr3`)로 만들어 38·40·42장에 넣었다: `02-a-realmode-registers.png`(reset: cs 0xf000·eip 0xfff0·cr0 0x60000010 / 0x7c00: cs 0x0 — SeaBIOS는 0000:7c00, IF=1 / 0x90200: cs 0x9020·ss:esp 0x9000:0xff00), `05-b-cr0-pe-pg.png`(head 진입 cr0 0x11 / main cr0 0x80000013 — PG·MP·PE, cr3 0), `07-c-user-mode-int80.png`(main: cs 0x8·eflags 0x82 IF=0 / 첫 int $0x80 = fork: esp 0x2114c, 프레임 EIP 0x68a2·CS 0x0f·EFLAGS 0x202·ESP 0x26eb0·SS 0x17, eax 2 / iret 뒤 cs 0xf·eax 1 = 자식 pid). 01-loading-system-message.png는 기존 실측 부팅 화면(lab 빌드는 "IceCityOS is booting" 출력)이며 11장은 기존대로 build/boot.png(기존 기록)를 쓴다.
+
 ## 6. 이해 확인 질문과 정답 (해당 슬라이드 번호 명시)
 
 슬라이드 44에 6문항 게시(원천 전문 계승 — 00-common §4의 4문항 표준보다 많지만 원천 그대로 둔다), 정답은 클릭 후 표시.
@@ -255,7 +257,7 @@
 | LATCH/8253 | 8253 타이머 재적재 값 LATCH = 1193180/HZ(sched.c:46) | 30 |
 | `_syscall0` | 인자 없는 시스템 콜 인라인 매크로 — `int $0x80`, eax=__NR_name(unistd.h:133-145) | 35 |
 | inline 시스템 콜 | main()이 스택 없이 쓰기 위해 함수 호출 대신 인라인으로 펼친 시스템 콜(main.c:11-22 주석) | 35 |
-| COW(예고만) | copy-on-write. 06·08회차 본편 — 오늘은 main.c:11-22 주석(커널 공간 fork는 COW 없음)만 언급 | 35 |
+| COW(예고만) | copy-on-write. 07·09회차 본편 — 오늘은 main.c:11-22 주석(커널 공간 fork는 COW 없음)만 언급 | 35 |
 
 ## 8. 흔한 오해 / 말하지 말아야 할 것 (원천 전문 계승)
 
@@ -268,7 +270,7 @@
 - move_to_user_mode는 새 프로세스·새 스택을 만들지 않는다. task 0이 자기 user_stack을 CPL3에서 계속 쓴다.
 - `chr_dev_init`은 빈 함수(tty_io.c:347-349)임을 숨기지 않는다.
 - QEMU 모니터 `info registers`와 GDB `info registers`는 형식이 다르다. 캡처에 어느 쪽인지 표기한다.
-- 0.11의 identity mapping을 "현대 커널도 같다"고 말하지 않는다(14회차 비교).
+- 0.11의 identity mapping을 "현대 커널도 같다"고 말하지 않는다(19회차 비교).
 
 ## 9. 120분 운영안 (새 슬라이드 번호)
 
@@ -292,7 +294,7 @@
 | 구 번호 | 신규 번호 | 비고 |
 |---|---|---|
 | 01 | 01 | 표지로 계승(유형 `제목`→`표지`) |
-| 02 | 03 | "15회차 지도" 1장 → 로드맵 다이어그램으로 대체·흡수(02 표 구조 → 03 표가 만들어지는 때 → 04 게이트 통과 연결은 §3 화살표 문구로 계승) |
+| 02 | 03 | "과정 지도" 1장 → 로드맵 다이어그램으로 대체·흡수(02 표 구조 → 03 표가 만들어지는 때 → 04 게이트 통과 연결은 §3 화살표 문구로 계승) |
 | (신규) | 02, 04 | 표준 앞부분 추가(00-common §2): 핵심 질문+오늘의 길 / 커널 구조도 |
 | 03–25 | 05–27 | 순서 그대로 +2 |
 | 26 | 28–29 | 분할: mem_init(mm/memory.c:399-411) / trap_init(kernel/traps.c:181-208) — 서로 다른 두 파일·두 자료구조(mem_map vs IDT 게이트) 인용이 한 장에 안 들어가는 밀도(00-common §5 분할 기준) |

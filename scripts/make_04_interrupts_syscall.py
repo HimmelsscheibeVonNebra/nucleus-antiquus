@@ -21,7 +21,8 @@ SESSION = dict(
                "iret로 돌아오는 길을 통째로 따라간다",
     next_lines=[
         "03 → 04   03: main()이 trap_init/sched_init으로 IDT를 채웠다 → 04: main이 끝나고 셸이 살지만 그 순간부터 틱·입력이 도착한다",
-        "04 → 05   04: int 0x80 진입과 ret_from_sys_call 복귀를 봤다 → 05: ret_from_sys_call에서 이어지는 스케줄 — _timer_interrupt가 do_timer를 불러 schedule()로 가면 돌아오는 태스크가 바뀐다",
+        "04 → 05   04: 커널 쪽에서 int 0x80을 받았다 → 05: 같은 길을 사용자 프로그래머 쪽에서 — 내 open()을 누가 int 0x80으로 바꾸고, 음수 반환값은 어떻게 errno가 되는가 (libc 래퍼·errno)",
+        "04 ⋯ 06   ret_from_sys_call의 reschedule(system_call.s:96-100) — 타이머가 schedule()을 부르면 돌아오는 태스크가 바뀐다 → 06 스케줄링",
     ],
     road_note=("오늘은 10단계 전부를 밟는 회차다 — 상태도(21) · 비교(13·14·27) · 정답(43) · "
                "확인(47), 없는 단계 없음.\n오늘 끝에 GDB 화면(캡처 A-1·A-2·B)으로 핵심 질문의 "
@@ -456,7 +457,7 @@ def populate(d):
         ("⑤ CS·EIP 교체", "CS=0x08 ·\nEIP=_system_call"),
     ], y=4500, h=3500)
     nbox(d, p, 1100, 8300, 15200, 1600, "스택이 바뀐다 — 사용자 스택 → 커널 스택",
-         "ESP = tss.esp0 — 태스크 구조체가 있는 페이지의 끝(05회차 예고)", K.ORANGE, s1=16, s2=13)
+         "ESP = tss.esp0 — 태스크 구조체가 있는 페이지의 끝(06회차 예고)", K.ORANGE, s1=16, s2=13)
     nbox(d, p, 17500, 8300, 15100, 1600, "트랩 게이트라 IF 는 그대로",
          "인터럽트 게이트였다면 여기서 IF=0 (13장 비교)", None, K.TEAL, s1=16, s2=13)
     para(d, p, 1100, 10300, 31500, 3600,
@@ -539,7 +540,7 @@ def populate(d):
 
     # 23 sys_write 도착
     p = d.slide("sys_write 에 도착 — 도착지 분기만 본다", K.S_CODE,
-                "fs/read_write.c:83-103 · fs/char_dev.c:95 (rw_char) — 내부는 13회차, 오늘은 \"도착했다\"까지")
+                "fs/read_write.c:83-103 · fs/char_dev.c:95 (rw_char) — 내부는 17회차, 오늘은 \"도착했다\"까지")
     d.code_panel(p, "src/fs/read_write.c", 83, 94, 1100, 4150, 19700, 9050,
                  size=11, caption_extra="인자 = 스택의 ebx·ecx·edx")
     d.code_panel(p, "src/fs/read_write.c", 95, 103, 22000, 4150, 10600, 6700,
@@ -551,7 +552,7 @@ def populate(d):
 
     # 24 _system_call (2)
     p = d.slide("_system_call 한 줄씩 (2) — 95-100", K.S_CODE,
-                "kernel/system_call.s:95-100 · reschedule(76-78) — 05회차 스케줄링으로 이어지는 갈림길")
+                "kernel/system_call.s:95-100 · reschedule(76-78) — 06회차 스케줄링으로 이어지는 갈림길")
     d.code_panel(p, "src/kernel/system_call.s", 95, 100, 1100, 4150, 19700, 5900,
                  size=13, caption_extra="반환값 저장 · 재스케줄 검사")
     d.code_panel(p, "src/kernel/system_call.s", 72, 78, 22000, 4150, 10600, 5850,
@@ -560,19 +561,19 @@ def populate(d):
          "95  pushl %eax — 반환값을 프레임\n EAX 슬롯(20장)에 보관\n\n"
          "96-100  state≠0 또는 counter==0\n → reschedule : ret_from_sys_call\n 주소를 push 하고 jmp _schedule", 14)
     para(d, p, 1100, 10400, 19700, 3600,
-         "reschedule(76-78)의 뜻 — schedule() 이 돌아오면(05회차 switch_to) ret_from_sys_call 부터 계속한다. "
-         "돌아오는 태스크가 내가 아닐 수 있다는 점이 05회차의 핵심 질문이다. 오늘은 이 갈림길의 존재만 기억한다.", 15)
+         "reschedule(76-78)의 뜻 — schedule() 이 돌아오면(06회차 switch_to) ret_from_sys_call 부터 계속한다. "
+         "돌아오는 태스크가 내가 아닐 수 있다는 점이 06회차의 핵심 질문이다. 오늘은 이 갈림길의 존재만 기억한다.", 15)
 
     # 25 ret_from_sys_call
     p = d.slide("ret_from_sys_call — 시그널 검사 후 복귀", K.S_CODE,
-                "kernel/system_call.s:101-128 · do_signal(kernel/signal.c:82) — 시그널 상세는 10회차")
+                "kernel/system_call.s:101-128 · do_signal(kernel/signal.c:82) — 시그널 상세는 12회차")
     d.code_panel(p, "src/kernel/system_call.s", 101, 114, 1100, 4150, 15200, 8700,
                  size=9, caption_extra="검사 — task[0]·CS·OLDSS·시그널")
     d.code_panel(p, "src/kernel/system_call.s", 115, 128, 16900, 4150, 15700, 8700,
                  size=9, caption_extra="do_signal 호출 · pop 7 · iret")
     para(d, p, 1100, 13100, 31500, 1200,
          "102-104 task[0] 은 시그널 없음 · 105-108 CS=0x0f·OLDSS=0x17 — \"사용자에서 왔을 때만\" 시그널 처리 · "
-         "109-120 signal & ~blocked 최하위 비트 → do_signal(10회차) · 121-128 pop 7개 → iret", 14)
+         "109-120 signal & ~blocked 최하위 비트 → do_signal(12회차) · 121-128 pop 7개 → iret", 14)
 
     # 26 iret
     p = d.slide("iret 가 되돌리는 것 — 그리고 되돌리지 않는 것", K.S_CODE,
@@ -657,7 +658,7 @@ def populate(d):
 
     # 32 타이머·PIC 설정
     p = d.slide("하드웨어 인터럽트 — 타이머와 PIC 설정", K.S_CODE,
-                "kernel/sched.c:406-410 · LATCH = 1193180/HZ (sched.c:46) — 392-405 TSS·LDT 설정은 05회차")
+                "kernel/sched.c:406-410 · LATCH = 1193180/HZ (sched.c:46) — 392-405 TSS·LDT 설정은 06회차")
     d.code(p, "src/kernel/sched.c", 406, 410,
            "406  포트 0x43 — 채널 0,\n 모드 3(사각파) 지정\n\n"
            "407-408  LATCH 값 LSB·MSB\n → 포트 0x40 — 100Hz\n\n"
@@ -665,11 +666,11 @@ def populate(d):
            "410  IRQ0 마스크 해제\n outb(inb_p(0x21)&~0x01,0x21)")
     d.code_panel(p, "src/kernel/sched.c", 45, 47, 1100, 10400, 19700, 3500,
                  size=12, caption_extra="LATCH 정의 — sched.c:46")
-    d.banner(p, "set_intr_gate(0x20) — 인터럽트 게이트라 진입 순간 IF=0 · 이 인터럽트가 05회차 스케줄러의 심장이다")
+    d.banner(p, "set_intr_gate(0x20) — 인터럽트 게이트라 진입 순간 IF=0 · 이 인터럽트가 06회차 스케줄러의 심장이다")
 
     # 33 _timer_interrupt
     p = d.slide("_timer_interrupt 한 줄씩", K.S_CODE,
-                "kernel/system_call.s:176-197 — 상세(do_timer·schedule)는 05회차 · 오늘은 진입·복귀만")
+                "kernel/system_call.s:176-197 — 상세(do_timer·schedule)는 06회차 · 오늘은 진입·복귀만")
     d.code_panel(p, "src/kernel/system_call.s", 176, 188, 1100, 4150, 19700, 8950,
                  size=10, caption_extra="저장 7개 — eax까지")
     d.code_panel(p, "src/kernel/system_call.s", 189, 197, 22000, 4150, 10600, 6700,
@@ -935,7 +936,7 @@ def populate(d):
         ("pop 7 + iret", ":121-128\nCS·SS·ESP 복원"),
         ("__res", "unistd.h:178-183\n\"=a\" — EAX=3 반환"),
     ], y=8600, h=3550)
-    d.banner(p, "번호 4와 인자 3개를 건네고 EAX 의 3 을 돌려받는다 — sys_write 내부(rw_char → 콘솔)는 13회차")
+    d.banner(p, "번호 4와 인자 3개를 건네고 EAX 의 3 을 돌려받는다 — sys_write 내부(rw_char → 콘솔)는 17회차")
 
     # ── 정리 44–48 ────────────────────────────────────────────
     # 44 세 입구
@@ -967,12 +968,12 @@ def populate(d):
          "트랩 게이트(type 15)는\nIF 를 그대로 둔다\n(system.h:33-40)."),
         ("\"예외 = 에러다\"",
          "page_fault(14) 는\n정상 동작의 일부다 —\n요구 적재·CoW 의 핵심 진입점.\n\n"
-         "07·08회차에서 다룬다.\n오늘은 \"예외 목록의 하나\"로만."),
+         "08·09회차에서 다룬다.\n오늘은 \"예외 목록의 하나\"로만."),
     ], y=4500, h=10000, t_size=17, b_size=14)
 
     # 46 현대 커널 연결
     p = d.slide("현대 커널과의 연결 — 구조는 그대로", K.S_BG,
-                "x86-64 Linux — 진입 명령과 레지스터만 바뀌었다 · 자세한 비교는 14회차(오늘은 이 1장뿐)")
+                "x86-64 Linux — 진입 명령과 레지스터만 바뀌었다 · 자세한 비교는 19회차(오늘은 이 1장뿐)")
     d.table(p, 1100, 4300, [5300, 13100, 13100], [
         ["축", "Linux 0.11 (1991 · i386)", "현대 x86-64 Linux"],
         ["진입 명령", "int $0x80 — IDT 게이트", "syscall — MSR(LSTAR) 지정"],
@@ -983,7 +984,7 @@ def populate(d):
     ], row_h=1400, size=15)
     para(d, p, 1100, 13100, 31500, 1400,
          "\"번호 → 표 → 함수, 반환값 → 레지스터\" — 34년 전과 같은 구조다. 바뀐 것은 진입 명령과 레지스터 배치뿐.\n"
-         "sysret·entry_64.S 이야기는 오늘 하지 않는다(14회차).", 15)
+         "sysret·entry_64.S 이야기는 오늘 하지 않는다(19회차).", 15)
 
     # 47 이해 확인 질문
     p = d.slide("이해 확인 질문", K.S_QUIZ,
@@ -1011,23 +1012,25 @@ def populate(d):
 
     # 48 정리와 다음 회차
     p = d.slide("정리와 다음 회차", K.S_WRAP,
-                "05회차 — 태스크와 스케줄링 · 파트 B «실행의 길» 계속 · kernel/system_call.s:96-100·176-197 이 연결 고리")
+                "05회차 — libc 래퍼와 errno · 파트 B «실행의 길» 계속 · include/unistd.h:172-183 errno=-__res 가 연결 고리 · 스케줄링은 06회차")
     cards_sz(d, p, [
         ("오늘 정리",
          "게이트 = 번호 → 진입점 + 권한 조건(type·DPL)\n\n"
          "int $0x80 → 5 push → _system_call →\nsys_call_table[4] → sys_write\n\n"
          "ret_from_sys_call → iret, EAX = 반환값\n\n"
          "세 입구는 같은 IDT — 다른 진입·복귀 코드"),
-        ("05 예고 — 스케줄링",
-         "_timer_interrupt 가 do_timer 를\n불러 schedule() 로 가면\nret_from_sys_call 로\n돌아오는 태스크가 바뀐다\n\n— 어떻게?\n\n"
-         "counter·priority·switch_to\nkernel/sched.c"),
+        ("05 예고 — libc 래퍼·errno",
+         "오늘은 커널 쪽에서\nint $0x80 을 받았다.\n\n내 C 프로그램의 open() 은\n누가 int $0x80 으로 바꾸고,\n"
+         "음수 반환값은 어떻게\nerrno 가 되는가?\n\n"
+         "_syscall3 · errno=-__res\n(unistd.h:172-183) · lib/*.c\n"
+         "· 스케줄링(reschedule)은 06"),
         ("떠나기 전 확인",
          "· 게이트 8바이트의 두 숫자\n  (type, DPL) 를 말할 수 있는가\n"
          "· 12슬롯 프레임을 그릴 수\n  있는가(20장)\n"
          "· iret 와 pop 의 분업을\n  설명할 수 있는가\n\n"
          "GDB 로 다시 확인 — 34-41장"),
     ], y=4300, h=9800, t_size=18, b_size=13)
-    d.banner(p, "write(1, ...) 한 줄의 왕복을 통째로 따라갔다 — 다음은 이 길 위에서 누가 언제 교체되는가")
+    d.banner(p, "write(1, ...) 한 줄의 왕복을 통째로 따라갔다 — 다음은 같은 길을 사용자 C 프로그램 쪽에서 본다")
 
 
 if __name__ == "__main__":

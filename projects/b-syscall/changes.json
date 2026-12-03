@@ -1,0 +1,7 @@
+{"starter":[],"solution":[
+  {"path":"include/unistd.h","before":"#define __NR_whoami\t\t73","after":"#define __NR_whoami\t\t73\n#define __NR_lab_probe 74"},
+  {"path":"include/linux/sys.h","before":"extern int sys_whoami();","after":"extern int sys_whoami();\nextern int sys_lab_probe();"},
+  {"path":"include/linux/sys.h","before":"sys_iam, sys_whoami };","after":"sys_iam, sys_whoami, sys_lab_probe };"},
+  {"path":"kernel/system_call.s","before":"nr_system_calls = 74","after":"nr_system_calls = 75"},
+  {"path":"kernel/sys.c","before":"int sys_ftime()","after":"int sys_lab_probe(int value)\n{\n\treturn current->pid + value;\n}\n\nint sys_ftime()"}
+]}

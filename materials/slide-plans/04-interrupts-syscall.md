@@ -3,7 +3,7 @@
 - 기준: materials/course-plan.md `# 04. 인터럽트·예외·시스템 콜` 절 · 공통 규격: materials/slide-plans/00-common.md
 - 산출물: output/04-interrupts-syscall.pptx (PPTX 하나뿐 — CLAUDE.md)
 - 장수: 기존 계획 42장 → 이 계획 48장 (+6)
-- 로드맵 위치: 파트 B «실행의 길» · 04/15
+- 로드맵 위치: 파트 B «실행의 길» · 04/20
 
 ## 1. 회차 개요
 
@@ -40,7 +40,7 @@
 | `kernel/asm.s` | 19–51 | `_divide_error` + `no_error_code` 공통 경로(오류 코드 없는 예외) |
 | `kernel/asm.s` | 97–129 | `_double_fault` + `error_code` 공통 경로(오류 코드 있는 예외) |
 | `kernel/asm.s` | 131–145 | `invalid_TSS`/`segment_not_present`/`stack_segment`/`general_protection` 진입 |
-| `mm/page.s` | 14–40 | `_page_fault` — CR2 읽어 `do_no_page`/`do_wp_page` 분기 (07·08회차 예고) |
+| `mm/page.s` | 14–40 | `_page_fault` — CR2 읽어 `do_no_page`/`do_wp_page` 분기 (08·09회차 예고) |
 | `kernel/sched.c` | 385–412 | `sched_init` — 409 `set_intr_gate(0x20,&timer_interrupt)`, 410 PIC 마스크 해제, 411 `set_system_gate(0x80,&system_call)` |
 | `kernel/system_call.s` | 17–31 | `ret_from_system_call` 시점 스택 배치 주석 |
 | `kernel/system_call.s` | 35–53 | `EAX`…`OLDSS` 오프셋, `state`/`counter`/`signal`/`blocked` task_struct 오프셋 |
@@ -50,13 +50,13 @@
 | `kernel/system_call.s` | 101–128 | `ret_from_sys_call` — task[0]·CPL·SS 검사, 시그널 처리, pop 7개 후 `iret` |
 | `kernel/system_call.s` | 176–197 | `_timer_interrupt` — `incl _jiffies`, EOI, `call _do_timer`, `jmp ret_from_sys_call` |
 | `fs/read_write.c` | 83–103 | `sys_write` — fd 검사, pipe/char/blk/reg 분기 |
-| `fs/char_dev.c` | 95 | `rw_char` 선언 지점(13회차에서 상세) |
+| `fs/char_dev.c` | 95 | `rw_char` 선언 지점(17회차에서 상세) |
 | `init/main.c` | 137, 151–160 | `move_to_user_mode()`; `printf`가 `write(1,printbuf,…)` 호출 |
 | `kernel/chr_drv/console.c` | 683–684 | 참고: 키보드 IRQ1 = `set_trap_gate(0x21,&keyboard_interrupt)` + PIC 마스크 |
 | `kernel/chr_drv/serial.c` | 39–43 | 참고: 시리얼 IRQ3/4 = `set_intr_gate(0x24/0x23,…)` |
 | `kernel/blk_drv/hd.c` | 346–348 | 참고: 하드디스크 IRQ14 = `set_intr_gate(0x2E,&hd_interrupt)` |
 | `kernel/blk_drv/floppy.c` | 460–461 | 참고: 플로피 IRQ6 = `set_trap_gate(0x26,&floppy_interrupt)` |
-| `kernel/signal.c` | 82 | `do_signal` 시그니처(10회차에서 상세; `ret_from_sys_call`에서 호출됨만 언급) |
+| `kernel/signal.c` | 82 | `do_signal` 시그니처(12회차에서 상세; `ret_from_sys_call`에서 호출됨만 언급) |
 
 **상태 변화도 / 모드·선택지 비교 범위** (원문 계승, 슬라이드 번호는 이 계획 기준)
 
@@ -67,13 +67,13 @@
 
 ## 2. 전체 슬라이드 목록
 
-공통 프레임(00-common §1·§3): 전 슬라이드 푸터 `Linux 0.11 커널 강좌 · 04/15 · 04-interrupts-syscall` + `MM / 48`, 본문(05번부터) 상단 10단계 미니 지도, 코드 캡션은 `src/` 기준.
+공통 프레임(00-common §1·§3): 전 슬라이드 푸터 `Linux 0.11 커널 강좌 · 04/20 · 04-interrupts-syscall` + `MM / 48`, 본문(05번부터) 상단 10단계 미니 지도, 코드 캡션은 `src/` 기준.
 
 | 번호 | 제목 | 유형 | 내용 상세 | 근거 소스 (src/) | 시각자료·캡처 |
 |---|---|---|---|---|---|
-| 01 | 04. 인터럽트·예외·시스템 콜 | 표지 | 대제목 `04. 인터럽트·예외·시스템 콜`, 부제 = 핵심 질문 "`write(1, ...)` 한 줄이 어떻게 커널 코드에 도착하고 돌아오는가?" · 우상단 `Linux 0.11` 배지 + `1991`(ORANGE 채움·PAPER 글자), 부제 아래 `Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)` · 회차 정보 `04/15 · 파트 B «실행의 길»` · 오늘 끝에 GDB 화면으로 답한다고 예고(구 01 계승) | —(표지, 인용 없음) | 배지(00-common §1) |
+| 01 | 04. 인터럽트·예외·시스템 콜 | 표지 | 대제목 `04. 인터럽트·예외·시스템 콜`, 부제 = 핵심 질문 "`write(1, ...)` 한 줄이 어떻게 커널 코드에 도착하고 돌아오는가?" · 우상단 `Linux 0.11` 배지 + `1991`(ORANGE 채움·PAPER 글자), 부제 아래 `Kernel.org 원본 src/ 기준 · 실행은 lab/ (QEMU i386)` · 회차 정보 `04/20 · 파트 B «실행의 길»` · 오늘 끝에 GDB 화면으로 답한다고 예고(구 01 계승) | —(표지, 인용 없음) | 배지(00-common §1) |
 | 02 | 핵심 질문과 오늘의 길 | 질문 | 핵심 질문 1문장 큰 글씨(원문 그대로) · 오늘의 길 = 10단계 미니 지도를 본문 크기로, 오늘 실제 지나는 단계만 강조 — 이 회차는 질문/지도/배경/코드/상태도/비교/시연/정답/확인/정리 10단계 전부를 밟는 회차임을 표시 · 없는 단계 없음(상태도 21, 비교 13·14·27, 정답 43, 확인 47) · 예고: 오늘 끝에 GDB 화면(캡처 A-1·A-2·B)으로 답 확인 | —(핵심 질문 원문) | 10단계 미니 지도(00-common §3) |
-| 03 | 과정 로드맵 — 오늘의 위치 | 로드맵 | 15회차 7파트 타임라인 골격에서 파트 B «실행의 길» 묶음 표시 · 완료 TEAL: 01 CPU·어셈블리, 02 보호 모드, 03 부팅·초기화 · 오늘 ORANGE + 굵은 테두리: 04 · 이후 MUTED: 05–15 · 오늘 한 줄 문구 + 앞→오늘·오늘→뒤 연결 화살표 2개(문구는 §3 명세) · 구 02 "15회차 지도" 내용(03 초기화 뒤·05 스케줄링 앞 연결) 흡수 | —(로드맵 골격: 00-common §2) | 로드맵 도형(§3 명세) |
+| 03 | 과정 로드맵 — 오늘의 위치 | 로드맵 | 20회차 7파트 타임라인 골격에서 파트 B «실행의 길» 묶음 표시 · 완료 TEAL: 01 CPU·어셈블리, 02 보호 모드, 03 부팅·초기화 · 오늘 ORANGE + 굵은 테두리: 04 · 이후 MUTED: 05–20 · 오늘 한 줄 문구 + 앞→오늘·오늘→뒤 연결 화살표 2개(문구는 §3 명세) · 구 02 "과정 지도" 내용(03 초기화 뒤·05 스케줄링 앞 연결) 흡수 | —(로드맵 골격: 00-common §2) | 로드맵 도형(§3 명세) |
 | 04 | 커널 전체 구조 — 오늘의 범위 | 구조 | Linux 0.11 전체 구조도에서 오늘 파일 5개 TEAL 강조: kernel/system_call.s, kernel/asm.s, kernel/traps.c, include/unistd.h, include/linux/sys.h · 오늘의 데이터 흐름 화살표 ORANGE: 사용자 write() → int 0x80 → sys_call_table → sys_write → iret · 누적 강조(옅은 TEAL) 01–03 영역: boot/, init/main.c · 나머지 상자는 MUTED 실루엣으로 남김(가리지 않음), 계층 경계 CPL=3/CPL=0·IRQ 라벨 유지 | —(구조도 골격: 00-common §2) | 구조도 도형(§3 명세) |
 | 05 | 왜 `call sys_write`가 안 되는가 | 배경 | 사용자 CS=0x0f(LDT, CPL3)에서 커널 코드 세그먼트 0x08(DPL0)로의 far call은 #GP · CPL이 낮은 쪽으로 가려면 CPU가 허락한 통로(게이트)만 가능 · 1~2회차의 CPL/DPL 표 재사용 · 오늘의 질문 재정의: 그 통로가 곧 IDT 게이트다 | include/asm/system.h:1–14 · init/main.c:137 | CPL/DPL 표(01·02회차 재사용) |
 | 06 | 세 가지 진입 원인 | 배경 | 하드웨어 인터럽트(장치·PIC, 번호 0x20~0x2F) · CPU 예외(0~16, 명령 실행 중 발생) · 소프트웨어 인터럽트(`int n` 명령, 0x80) · 공통점: 번호 하나로 IDT를 찾는다 · 차이: 발생 시점과 오류 코드 유무 | kernel/traps.c:181–208 · kernel/sched.c:385–412 · include/unistd.h:133–144 | 3열 구분표 |
@@ -89,13 +89,13 @@
 | 16 | `_syscall3` 전개: 손으로 쓴 코드 | 코드 | `include/unistd.h:172–183` · 전개 결과를 손으로 쓴 C 코드: `int write(int fd,const char *buf,off_t count){ long __res; asm("int $0x80":"=a"(__res):"0"(4),"b"(fd),"c"(buf),"d"(count)); ... }` · 전개 결과와 원 매크로를 나란히 · 캡션 src/include/unistd.h:172–183 · (구 14 전반 분할) | include/unistd.h:172–183 | — |
 | 17 | `_syscall3` 전개: 레지스터 약속 | 코드 | 레지스터 약속 표: EAX=번호, EBX/ECX/EDX=인자 1/2/3 · `"=a"(__res)`가 반환값을 받고 음수면 `errno=-__res; return -1` · `_syscall0`(`unistd.h:133–144`)의 `"int $0x80"`, `"=a"(__res)`, `"0"(__NR_##name)` 패턴과 같은 구조 확인 · (구 14 후반 분할) | include/unistd.h:172–183 · include/unistd.h:133–144 | 레지스터 약속 표 |
 | 18 | `__NR_write = 4` 와 표의 4번 칸 | 코드 | `unistd.h:60–64`와 `sys.h:74–75`를 나란히 · `__NR_setup`=0 … `__NR_write`=4, `sys_call_table[4] == sys_write` · `system_call.s:61` `nr_system_calls = 72` = 표 길이(0~71, 마지막 `sys_setregid`=71, `unistd.h:131`) · 캡션 src/include/unistd.h:60–64 · src/include/linux/sys.h:74–75 | include/unistd.h:60–64 · include/linux/sys.h:74–86 · kernel/system_call.s:61 · include/unistd.h:131 | unistd.h·sys.h 나란히 보기 |
-| 19 | `int $0x80` 실행 순간 CPU가 하는 일 | 배경 | 그림: IDT[0x80] 읽기 → DPL3 ≥ CPL3 통과 → TSS에서 ss0/esp0 로드(05회차의 `tss.esp0`) → 커널 스택에 SS, ESP, EFLAGS, CS, EIP 5개 push → CS=0x08, EIP=`_system_call` · 트랩 게이트이므로 IF 유지 · 개념도(코드 인용 아님) | kernel/system_call.s:17–31 · kernel/sched.c:411 | 진입 순서 그림 |
+| 19 | `int $0x80` 실행 순간 CPU가 하는 일 | 배경 | 그림: IDT[0x80] 읽기 → DPL3 ≥ CPL3 통과 → TSS에서 ss0/esp0 로드(06회차의 `tss.esp0`) → 커널 스택에 SS, ESP, EFLAGS, CS, EIP 5개 push → CS=0x08, EIP=`_system_call` · 트랩 게이트이므로 IF 유지 · 개념도(코드 인용 아님) | kernel/system_call.s:17–31 · kernel/sched.c:411 | 진입 순서 그림 |
 | 20 | 프레임 그림: `system_call.s:17–31` | 코드 | 주석에 적힌 12개 슬롯을 그대로 그림으로 · 위 5개(EIP~OLDSS)는 CPU가, 아래 7개(DS~EAX)는 코드가 push · `OLDESP = 0x28`, `OLDSS = 0x2C` 오프셋 정의(`:35–46`) · GDB 시연에서 이 그림과 `x/12xw $esp`를 대조할 것 예고 · 캡션 src/kernel/system_call.s:17–31 | kernel/system_call.s:17–31, 35–53 | 12슬롯 프레임 그림 |
 | 21 | 상태 변화도: 한 번의 시스템 콜 | 상태도 | 상태: 사용자 실행(CPL3, SS 0x17) → 커널 진입 프레임(CPL0, SS 0x10, 레지스터 미저장) → 커널 C 호출 가능(DS/ES=0x10, FS=0x17) → `sys_write` 실행 중 → 반환값 스택 저장(`pushl %eax`) → `ret_from_sys_call`(시그널 검사) → 사용자 실행 · 각 전환의 원인 명령, 변경 데이터(ESP/CS/DS/EAX), 유지 조건(IF, 커널 스택 = task 페이지 끝) | kernel/system_call.s:80–128 · fs/read_write.c:83–103 | 상태 변화도(필수 1장) |
 | 22 | `_system_call` 한 줄씩 (1) | 코드 | `system_call.s:80–94` · 81–82 범위 검사→`bad_sys_call`(72–74, eax=-1) · 83–88 push ds/es/fs/edx/ecx/ebx — "ebx,ecx,edx를 push하는 것이 C 인자 전달" · 89–93 ds/es=0x10, fs=0x17 · 94 `call _sys_call_table(,%eax,4)` = `sys_call_table[eax]()` · 캡션 src/kernel/system_call.s:80–94 | kernel/system_call.s:80–94, 72–78 | — |
-| 23 | `sys_write`에 도착 | 코드 | `fs/read_write.c:83–103` · 인자 `(fd,buf,count)` = 스택의 ebx/ecx/edx · fd 1 → `current->filp[1]` → 문자 장치면 `rw_char(WRITE,…)`(`:95–96`) → 13회차 · 반환값은 EAX로 돌아옴 · 오늘은 분기 조건만, 내부는 보지 않음 · 캡션 src/fs/read_write.c:83–103 | fs/read_write.c:83–103 · fs/char_dev.c:95 | — |
-| 24 | `_system_call` 한 줄씩 (2) | 코드 | `system_call.s:95–100` · 95 `pushl %eax`(반환값 저장, 프레임 슬롯 EAX) · 96–100 `current->state != 0` 또는 `counter == 0`이면 `reschedule`(76–78: ret_from_sys_call을 push하고 `jmp _schedule`) → 05회차 연결 · 캡션 src/kernel/system_call.s:95–100 | kernel/system_call.s:95–100, 72–78 | — |
-| 25 | `ret_from_sys_call` | 코드 | `system_call.s:101–128` · 102–104 task[0]이면 건너뜀 · 105–108 CS=0x0f, OLDSS=0x17 — "사용자에서 왔을 때만 시그널 처리" · 109–120 `signal & ~blocked` 최하위 비트 → `do_signal`(10회차) · 121–128 pop 7개 → `iret` · 캡션 src/kernel/system_call.s:101–128 | kernel/system_call.s:101–128 · kernel/signal.c:82 | — |
+| 23 | `sys_write`에 도착 | 코드 | `fs/read_write.c:83–103` · 인자 `(fd,buf,count)` = 스택의 ebx/ecx/edx · fd 1 → `current->filp[1]` → 문자 장치면 `rw_char(WRITE,…)`(`:95–96`) → 17회차 · 반환값은 EAX로 돌아옴 · 오늘은 분기 조건만, 내부는 보지 않음 · 캡션 src/fs/read_write.c:83–103 | fs/read_write.c:83–103 · fs/char_dev.c:95 | — |
+| 24 | `_system_call` 한 줄씩 (2) | 코드 | `system_call.s:95–100` · 95 `pushl %eax`(반환값 저장, 프레임 슬롯 EAX) · 96–100 `current->state != 0` 또는 `counter == 0`이면 `reschedule`(76–78: ret_from_sys_call을 push하고 `jmp _schedule`) → 06회차 연결 · 캡션 src/kernel/system_call.s:95–100 | kernel/system_call.s:95–100, 72–78 | — |
+| 25 | `ret_from_sys_call` | 코드 | `system_call.s:101–128` · 102–104 task[0]이면 건너뜀 · 105–108 CS=0x0f, OLDSS=0x17 — "사용자에서 왔을 때만 시그널 처리" · 109–120 `signal & ~blocked` 최하위 비트 → `do_signal`(12회차) · 121–128 pop 7개 → `iret` · 캡션 src/kernel/system_call.s:101–128 | kernel/system_call.s:101–128 · kernel/signal.c:82 | — |
 | 26 | `iret`가 되돌리는 것 | 코드 | iret는 EIP/CS/EFLAGS를 pop하고 CPL이 바뀌면 ESP/SS도 pop · 범용 레지스터는 되돌리지 않음 → 그래서 121–127의 pop이 먼저 · EAX만은 `sys_write` 반환값으로 바뀐 채 돌아감 → `_syscall3`의 `__res` · 캡션 src/kernel/system_call.s:121–128 | kernel/system_call.s:121–128 · include/unistd.h:172–183 | — |
 | 27 | 비교: 진입 후 레지스터 저장 코드 4종 | 비교 | 범위 = IDT 진입 직후 저장 코드 · `system_call.s _system_call`(ds/es/fs/edx/ecx/ebx, eax는 반환값 슬롯) / `_timer_interrupt`(176–183, eax까지 push) · `asm.s no_error_code`(19–39, 전 레지스터 + 가짜 오류코드 0) / `asm.s error_code`(97–117, CPU가 push한 오류코드를 eax로 교환) · `page.s`(14–27, CR2 push) · 복귀: syscall·timer는 `ret_from_sys_call`, 나머지는 자체 pop+iret | kernel/system_call.s:80–94, 176–183 · kernel/asm.s:19–39, 97–117 · mm/page.s:14–27 | 저장 코드 4종 비교 표 |
 | 28 | `trap_init`: 예외 0~16 | 코드 | `kernel/traps.c:181–208` · 표: 0 divide_error, 3/4/5 system_gate, 7 device_not_available(system_call.s:148), 13 general_protection, 14 page_fault(page.s), 16 coprocessor_error · 17~47을 `reserved`로 채운 뒤 45(irq13), 39(parallel)만 덮음(202–207) · 캡션 src/kernel/traps.c:181–208 | kernel/traps.c:181–208 · kernel/system_call.s:148 · mm/page.s:14–40 | 예외 번호 표 |
@@ -103,7 +103,7 @@
 | 30 | 오류 코드 있는 예외: `error_code` 경로 | 코드 | `asm.s:97–129` `_double_fault` 진입 · `xchgl %eax,4(%esp)` — CPU가 push한 오류코드를 eax로 교환 · 29·30 두 경로 모두 `lea 44(%esp)`로 프레임 포인터를 두 번째 인자로 → `do_xxx(long esp, long error_code)`(traps.c:87–100) · 8/10/11/12/13/14가 오류 코드 있는 쪽 · 캡션 src/kernel/asm.s:97–129 | kernel/asm.s:97–129 · kernel/traps.c:87–100 | — |
 | 31 | `die()`: 예외의 끝 | 코드 | `traps.c:63–85` · esp[0..4] = EIP, CS, EFLAGS, ESP, SS 출력(68–70 printk) → 20장 프레임 그림의 상위 5슬롯과 같은 배치 · 마지막 `do_exit(11)` · 시연 C에서 실제 출력과 대조 · 캡션 src/kernel/traps.c:63–85 | kernel/traps.c:63–85 | — |
 | 32 | 하드웨어 인터럽트: 타이머와 PIC 설정 | 코드 | `sched.c:406–410` 8253 설정(LATCH=`1193180/HZ`, sched.c:46) · `set_intr_gate(0x20,…)`(409) · `outb(inb_p(0x21)&~0x01,0x21)` = IRQ0 마스크 해제(410) · 캡션 src/kernel/sched.c:406–410 · (구 28 전반 분할) | kernel/sched.c:385–412, 406–410 · kernel/sched.c:46 | — |
-| 33 | `_timer_interrupt` 한 줄씩 | 코드 | `system_call.s:176–197` · 189 `incl _jiffies` · 190–191 EOI(0x20→포트 0x20) · 192–194 CS 하위 2비트 = CPL을 `do_timer` 인자로 · 상세는 05회차 · 캡션 src/kernel/system_call.s:176–197 | kernel/system_call.s:176–197 | — |
+| 33 | `_timer_interrupt` 한 줄씩 | 코드 | `system_call.s:176–197` · 189 `incl _jiffies` · 190–191 EOI(0x20→포트 0x20) · 192–194 CS 하위 2비트 = CPL을 `do_timer` 인자로 · 상세는 06회차 · 캡션 src/kernel/system_call.s:176–197 | kernel/system_call.s:176–197 | — |
 | 34 | 시연 환경 | 시연 | `lab/` QEMU i386 + GDB 원격(`target remote`) · QEMU를 `-s -S`(gdbstub, 시작 정지)로 띄우고 `target remote :1234`, 커널 심볼 로드 후 부팅이 셸까지 간 뒤 중단점 설정 · `src/` 줄 번호와 `lab/` 빌드 심볼은 별개임을 각주(심볼 접두 `_` 유무는 lab 빌드 기준) · 시연 전 `info functions system_call`으로 확인 · 실패 시 사전 캡처 사용 | —(lab/ 환경 규칙) | — |
 | 35 | 시연 A: `break system_call` | 시연 | 셸에서 `echo hi` 실행 → `system_call`에서 정지 · `p/x $eax`(=4 기대), `p/x $ebx`(=1), `p/x $cs`(=0x8), `p/x $ss`(=0x10) · 셸의 내부 동작에 따라 `write` 이전에 다른 시스템 콜이 먼저 걸릴 수 있음 → `cond`로 `$eax == 4` 조건 부여 | kernel/system_call.s:80–94 | — |
 | 36 | 캡처 A-1: 진입 직후 레지스터 | 캡처 | GDB 로그 캡처 · 관찰: EAX=4=`__NR_write`, ECX=버퍼 주소(사용자 선형 주소), EDX=길이 · 각주: lab 빌드, 수정 없음, QEMU `-s -S`, 캡처 날짜 | include/unistd.h:172–183 · kernel/system_call.s:80–94 | materials/04-interrupts-syscall/captures/01-a1-entry-registers.png |
@@ -115,20 +115,21 @@
 | 42 | 관찰 vs 추론: 오늘 시연의 경계 | 시연 | 관찰(lab/ 캡처): 진입 직후 EAX/EBX/CS/SS, 스택 5·12워드, iret 전후 CS/SS/ESP, `divide error: 0000` 콘솔 · 추론(src/ 코드 읽기): TSS에서 ss0/esp0 로드 순서, 트랩 게이트라 IF 유지, `reschedule` 경로(96–100) · 캡처 각주 5항목 재확인: lab/ 빌드 · QEMU i386 · GDB · 수정 없음/있음(내용) · 캡처 날짜 · (신규 — 00-common §7 "시연 뒤 관찰 vs 추론 구분 슬라이드 1장 유지") | —(시연 A·B·C 종합) | 관찰/추론 2열 정리 |
 | 43 | 질문의 답: `write(1,…)`의 왕복 | 정답 | 한 장 흐름도: `write()`(lib) → `int $0x80` → IDT[0x80] → `_system_call` → `sys_call_table[4]` → `sys_write` → `pushl %eax` → `ret_from_sys_call` → `iret` → `__res` · 각 화살표에 파일:줄 | lib/write.c:7–10 · include/unistd.h:172–183 · kernel/sched.c:411 · kernel/system_call.s:80–128 · include/linux/sys.h:74–86 · fs/read_write.c:83–103 | 왕복 흐름도 |
 | 44 | 같은 메커니즘, 다른 세 입구 | 정리 | 소프트웨어 `int 0x80`(사용자가 원함, DPL3) / 예외(CPU가 강제, 오류 코드 가능, `die`) / 하드웨어 IRQ(장치가 원함, PIC EOI 필요, 사용자 복귀 시 스케줄 가능) · 오늘 본 소스를 세 열로 정리 | kernel/system_call.s:80–100, 176–197 · kernel/asm.s:19–51, 97–129 · kernel/traps.c:63–85 · kernel/sched.c:385–412 | 세 입구 3열 정리 표 |
-| 45 | 흔한 오해 바로잡기 | 정리 | "`int 0x80`이 함수 호출이다"(아니다: 스택·CPL·세그먼트가 바뀐다) · "iret가 모든 레지스터를 복원한다"(5개만) · "트랩 게이트는 인터럽트 끔"(반대) · "예외=에러"(page_fault는 정상 동작의 일부, 07·08회차) | include/asm/system.h:33–40 · kernel/system_call.s:121–128 · mm/page.s:14–40 | — |
-| 46 | 현대 커널과의 연결(1장만) | 배경 | x86-64 Linux는 `syscall` 명령과 MSR로 진입하지만 "번호→표→함수, 반환값→레지스터" 구조는 동일 · 비교는 14회차에서 | —(현대 커널 참고, src/ 인용 없음) | — |
+| 45 | 흔한 오해 바로잡기 | 정리 | "`int 0x80`이 함수 호출이다"(아니다: 스택·CPL·세그먼트가 바뀐다) · "iret가 모든 레지스터를 복원한다"(5개만) · "트랩 게이트는 인터럽트 끔"(반대) · "예외=에러"(page_fault는 정상 동작의 일부, 08·09회차) | include/asm/system.h:33–40 · kernel/system_call.s:121–128 · mm/page.s:14–40 | — |
+| 46 | 현대 커널과의 연결(1장만) | 배경 | x86-64 Linux는 `syscall` 명령과 MSR로 진입하지만 "번호→표→함수, 반환값→레지스터" 구조는 동일 · 비교는 19회차에서 | —(현대 커널 참고, src/ 인용 없음) | — |
 | 47 | 이해 확인 질문 | 확인 | §6의 4문항 표시 · 정답은 클릭 후 표시 · 문항 1 `set_trap_gate(0x80,…)`로 바꾸면? · 문항 2 push 순서가 ebx,ecx,edx인 이유? · 문항 3 iret 뒤 사용자 EAX에는? · 문항 4 타이머 0x20과 키보드 0x21의 진입 직후 IF 값? | kernel/sched.c:409, 411 · include/asm/system.h:33–40 · kernel/system_call.s:83–95, 121–128 · kernel/chr_drv/console.c:683–684 | —(클릭 후 정답 표시) |
-| 48 | 정리와 다음 회차 | 정리 | 오늘 정리 4줄(안): 게이트 = 번호→진입점+권한 조건(type·DPL) / `int $0x80` → 5 push → `_system_call` → `sys_call_table[4]` → `sys_write` / `ret_from_sys_call` → `iret` 복귀, EAX=반환값 / 세 입구는 같은 IDT, 다른 진입·복귀 코드 · 05 예고: "`_timer_interrupt`가 `do_timer`를 불러 `schedule()`로 가면 `ret_from_sys_call`로 돌아오는 태스크가 바뀐다 — 어떻게?" · `system_call.s:96–100`의 `reschedule`이 연결 고리 | kernel/system_call.s:96–100, 176–197 | — |
+| 48 | 정리와 다음 회차 | 정리 | 오늘 정리 4줄(안): 게이트 = 번호→진입점+권한 조건(type·DPL) / `int $0x80` → 5 push → `_system_call` → `sys_call_table[4]` → `sys_write` / `ret_from_sys_call` → `iret` 복귀, EAX=반환값 / 세 입구는 같은 IDT, 다른 진입·복귀 코드 · 05 예고: "오늘은 커널 쪽에서 `int $0x80`을 받았다. 내가 짠 C 프로그램의 `open()`은 누가 `int $0x80`으로 바꾸고, 음수 반환값은 어떻게 `errno`가 되는가?" — 오늘 본 `_syscall3`의 `errno=-__res`(`unistd.h:172–183`)가 연결 고리 (타이머 → `schedule()`의 `reschedule`(`system_call.s:96–100`)은 06회차) | include/unistd.h:172–183 · kernel/system_call.s:96–100 | — |
 
 ## 3. 앞부분 다이어그램 회차별 명세
 
 ### 슬라이드 03 로드맵 — 오늘 위치
 
-- 파트 배치: 파트 A «입문·부팅»(01·02·03) / **파트 B «실행의 길»(04·05·06)** / 파트 C–G 이후.
-- 상태: 완료 TEAL = 01 CPU·어셈블리, 02 보호 모드, 03 부팅·초기화 · 오늘 ORANGE + 굵은 테두리 = 04 · 이후 MUTED = 05~15. 04는 파트 B의 첫 회차.
+- 파트 배치: 파트 A «입문·부팅»(01·02·03) / **파트 B «실행의 길»(04·05·06·07)** / 파트 C–G 이후.
+- 상태: 완료 TEAL = 01 CPU·어셈블리, 02 보호 모드, 03 부팅·초기화 · 오늘 ORANGE + 굵은 테두리 = 04 · 이후 MUTED = 05~20. 04는 파트 B의 첫 회차.
 - 오늘 한 줄 문구: "`write(1, ...)` 한 줄이 `int $0x80`으로 커널에 들어가 `iret`로 돌아오는 길을 통째로 따라간다"
 - 03→04 연결 화살표 문구: "03: `main()`이 `trap_init`/`sched_init`으로 IDT를 채웠다 → 04: main이 끝나고 셸이 살지만 그 순간부터 틱·입력이 도착한다"
-- 04→05 연결 화살표 문구: "04: `int 0x80` 진입과 `ret_from_sys_call` 복귀를 봤다 → 05: `ret_from_sys_call`에서 이어지는 스케줄 — `_timer_interrupt`가 `do_timer`를 불러 `schedule()`로 가면 돌아오는 태스크가 바뀐다"
+- 04→05 연결 화살표 문구: "04: 커널 쪽에서 `int 0x80`을 받았다 → 05: 같은 길을 사용자 프로그래머 쪽에서 — 내 `open()`을 누가 `int 0x80`으로 바꾸고, 음수 반환값은 어떻게 `errno`가 되는가 (libc 래퍼·errno)"
+- 04⋯06 보조 문구(점선): "`ret_from_sys_call`의 `reschedule`(`system_call.s:96–100`) — 타이머가 `schedule()`을 부르면 돌아오는 태스크가 바뀐다 → 06 스케줄링"
 - 우하단 범례(■ 완료 / ▶ 오늘 / □ 이후) + `Linux 0.11` 라벨.
 
 ### 슬라이드 04 커널 구조도 — 오늘 범위
@@ -143,7 +144,7 @@
 | 슬라이드 | 자료 이름 | 형식 | 내용 명세 | 재사용(이전 회차) |
 |---|---|---|---|---|
 | 02 | 오늘의 길 미니 지도 | 띠 도형 | 10단계 띠, 이 회차는 10단계 전부 강조(없는 단계 없음) | 공통 프레임(00-common §3) |
-| 03 | 15회차 로드맵 | 도형 다이어그램 | 파트 A–G 골격, 완료 01–03·오늘 04·이후 05–15, 연결 화살표 2개 + 오늘 한 줄 문구 | 로드맵 골격 전 회차 공통 |
+| 03 | 20회차 로드맵 | 도형 다이어그램 | 파트 A–G 골격, 완료 01–03·오늘 04·이후 05–20, 연결 화살표 2개 + 오늘 한 줄 문구 | 로드맵 골격 전 회차 공통 |
 | 04 | 커널 전체 구조도 | 도형 다이어그램 | 오늘 파일 5개 TEAL + 데이터 흐름 화살표 + 누적 강조 boot/·init/main.c | 구조도 골격 전 회차 공통, 03회차 강조 영역 누적 |
 | 05 | CPL/DPL 표 | 표 | 사용자 CS=0x0f(CPL3) vs 커널 코드 세그먼트 0x08(DPL0), far call 시 #GP | 01·02회차 CPL/DPL 표 재사용 |
 | 06 | 세 가지 진입 원인 3열 | 표 | IRQ(0x20~0x2F) / 예외(0~16) / 소프트웨어(0x80) + 공통점·차이 | 신규 |
@@ -197,7 +198,7 @@
 | `sys_call_table` | 함수 포인터 배열(`fn_ptr`) | 18 |
 | 오류 코드(error code) | 일부 예외에서 CPU가 추가로 push하는 32비트 값 | 06 |
 | EOI | PIC에 "처리 끝" 신호(포트 0x20에 0x20) | 33 |
-| `jiffies` | 타이머 틱 수. 05회차 핵심 | 33 |
+| `jiffies` | 타이머 틱 수. 06회차 핵심 | 33 |
 | `ret_from_sys_call` | 시스템 콜·타이머 공통 복귀 경로 | 20 |
 
 ## 8. 흔한 오해 / 말하지 말아야 할 것 (원천 전문 계승)
@@ -205,18 +206,18 @@
 - `int $0x80`을 "특별한 call"로 설명하지 말 것. 스택이 커널 스택(`tss.esp0`)으로 바뀌고 CPL이 바뀐다는 점이 본질.
 - "트랩 게이트는 인터럽트를 끈다"는 반대. 인터럽트 게이트가 IF를 끈다.
 - `iret`가 범용 레지스터를 복원한다고 말하지 말 것(1회차 노트와 일관).
-- `sys_write`의 내부(`rw_char`, `tty_write`)는 13회차. 오늘은 "도착했다"까지만.
-- `do_signal`/시그널 비트 연산(109–120)은 "사용자로 돌아가기 직전에만 검사한다"까지만. 상세는 10회차.
-- `page_fault`를 예외 목록에 넣되 "오류"라고 부르지 말 것. 07·08회차에서 정상 동작의 일부로 다룸.
+- `sys_write`의 내부(`rw_char`, `tty_write`)는 17회차. 오늘은 "도착했다"까지만.
+- `do_signal`/시그널 비트 연산(109–120)은 "사용자로 돌아가기 직전에만 검사한다"까지만. 상세는 12회차.
+- `page_fault`를 예외 목록에 넣되 "오류"라고 부르지 말 것. 08·09회차에서 정상 동작의 일부로 다룸.
 - 하드웨어 인터럽트는 게이트 DPL 검사를 받지 않는다. "DPL0이면 장치 인터럽트가 사용자 모드에서 안 들어온다"고 말하지 말 것.
 - `lab/` 심볼명과 `src/` 줄 번호를 섞지 말 것. 캡처에는 lab 기준, 슬라이드 인용은 src 기준.
-- 현대 x86-64의 `syscall`/`sysret`·`entry_64.S`를 오늘 설명하지 말 것(14회차).
+- 현대 x86-64의 `syscall`/`sysret`·`entry_64.S`를 오늘 설명하지 말 것(19회차).
 
 ## 9. 120분 운영안 (새 슬라이드 번호)
 
 | 슬라이드 | 분 | 진행 |
 |---|---|---|
-| 01–04 | 5 | 핵심 질문, 표준 앞부분 — 로드맵·구조도에서 오늘 위치(03 초기화 뒤, 05 스케줄링 앞) |
+| 01–04 | 5 | 핵심 질문, 표준 앞부분 — 로드맵·구조도에서 오늘 위치(03 초기화 뒤, 05 libc·errno 앞) |
 | 05–09 | 15 | 배경: 사용자 코드는 왜 커널 함수를 직접 못 부르는가, 이벤트 세 종류, IDT 복습(`ignore_int`·덮어쓰기 주체) |
 | 10–14 | 18 | 게이트 설명자 비트, `_set_gate` 매크로, 게이트 종류 비교, DPL 비교 |
 | 15–20 | 20 | `write()` 사용자 쪽: `_syscall3` 전개(코드+레지스터 약속), `__NR_write`, `int $0x80`이 쌓는 프레임 |
@@ -233,9 +234,9 @@
 | 구 번호 | 신규 번호 | 비고 |
 |---|---|---|
 | 01 | 01 | 표지로 계승(유형 `제목`→`표지`) |
-| 02 | 03 | "15회차 지도" 1장 → 로드맵 다이어그램으로 대체·흡수(03 초기화·05 스케줄링 연결은 §3 화살표 문구로 계승) |
+| 02 | 03 | "과정 지도" 1장 → 로드맵 다이어그램으로 대체·흡수(03 초기화·05 libc·errno·06 스케줄링 연결은 §3 화살표 문구로 계승) |
 | (신규) | 02, 04 | 표준 앞부분 추가(00-common §2): 핵심 질문+오늘의 길, 커널 구조도 |
-| 03–13 | 05–15 | 순서 그대로 +2 |
+| 03–13 | 05–20 | 순서 그대로 +2 |
 | 14 | 16–17 | 분할: 매크로 전개 코드 / 레지스터 약속 표 — 손으로 쓴 C 코드와 표가 한 장에 안 들어가는 밀도(00-common §5 분할 기준) |
 | 15–25 | 18–28 | 순서 그대로 +3 |
 | 26 | 29–30 | 분할: `no_error_code` 경로(asm.s:19–51) / `error_code` 경로+공통 인자(asm.s:97–129) — 어셈블리 인용 2개·2스크린 |

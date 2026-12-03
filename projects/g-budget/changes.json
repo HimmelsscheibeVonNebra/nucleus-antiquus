@@ -1,0 +1,11 @@
+{"starter":[
+  {"path":"include/unistd.h","before":"#define __NR_whoami\t\t73","after":"#define __NR_whoami\t\t73\n#define __NR_lab_budget 74"},
+  {"path":"include/linux/sys.h","before":"extern int sys_whoami();","after":"extern int sys_whoami();\nextern int sys_lab_budget();"},
+  {"path":"include/linux/sys.h","before":"sys_iam, sys_whoami };","after":"sys_iam, sys_whoami, sys_lab_budget };"},
+  {"path":"kernel/system_call.s","before":"nr_system_calls = 74","after":"nr_system_calls = 75"},
+  {"path":"kernel/sched.c","before":"void schedule(void)","after":"long lab_g_refill(long counter, long priority)\n{\n\treturn (counter >> 1) + priority;\n}\n\nvoid schedule(void)"},
+  {"path":"kernel/sched.c","before":"(*p)->counter = ((*p)->counter >> 1) +\n\t\t\t\t\t\t(*p)->priority;","after":"(*p)->counter = lab_g_refill((*p)->counter, (*p)->priority);"},
+  {"path":"kernel/sys.c","before":"int sys_ftime()","after":"extern long lab_g_refill(long counter, long priority);\nint sys_lab_budget(int counter)\n{\n\tif (counter == -1) return current->priority;\n\tif (counter < 0 || counter > 100) return -EINVAL;\n\treturn lab_g_refill(counter, current->priority);\n}\n\nint sys_ftime()"}
+],"solution":[
+  {"path":"kernel/sched.c","before":"return (counter >> 1) + priority;","after":"return (counter >> 1) + (priority << 1);"}
+]}

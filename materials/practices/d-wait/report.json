@@ -1,0 +1,39 @@
+{
+  "project": "d-wait",
+  "results": [
+    {
+      "variant": "baseline",
+      "kernel": "build/practices/_baseline/kernel-1a0637ce8aa2",
+      "kernel_sha256": "3941602e1c27d3f92a6ffc75343d15129467f1e37c67e1a017ba2e043e4dbe62",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "1a0637ce8aa217d7b956115063872e13905d10dee73a6115d62175a7f1d358cc",
+      "timestamp": "2026-11-18T15:48:43.596278+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n",
+      "compile": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\n[/usr/root]# gcc -o /tmp/practice /lab_d.c; echo COMPILE_OK:$?\nCOMPILE_OK:0\n[/usr/root]#\n\n\n\n\n\n\n\n",
+      "vga": "[/usr/root]# /tmp/practice; echo RUN_DONE:$?\nLAB_D status=0700\nLAB_D=PASS\nRUN_DONE:0\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "before": {},
+      "after": {},
+      "passed": true
+    },
+    {
+      "variant": "reference",
+      "kernel": "build/practices/d-wait/reference-cf330136f862",
+      "kernel_sha256": "3b26a89d6b5d10adab247d374865773d09dd49c0c11ad277b877d6aea2447185",
+      "base_disk_sha256": "0f57a2ebca218ed52844d4769f35fce32d9fce850d9cc0509c6c3c6e4a07c7f4",
+      "source_sha256": "8b4420f21dbe9d7e071ad9e94ce9c9f2024090437fe112f9a8263b0075e6c213",
+      "timestamp": "2026-11-18T15:49:02.612500+00:00",
+      "environment": "QEMU i386 TCG, 16MiB, -snapshot, guest gcc 1.40, modified lab/ copy",
+      "boot": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\nLAB_D: reap pid=2 status=0000\nLAB_D: reap pid=5 status=0000\n[/usr/root]#\n\n\n\n\n\n\n\n",
+      "compile": "SeaBIOS (version 1.16.2-debian-1.16.2-1)                                    EGAc\nBooting from Floppy...\n\nIceCityOS is booting ...\n\n\nNow we are in setup ...\n\nPartition table ok.\n46075/60000 free blocks\n19226/20000 free inodes\n3431 buffers = 3513344 bytes buffer space\nFree mem: 12451840 bytes\n Ok. rs:0010\nLAB_D: reap pid=2 status=0000\nLAB_D: reap pid=5 status=0000\n[/usr/root]# gcc -o /tmp/practice /lab_d.c; echo COMPILE_OK:$?\nLAB_D: reap pid=7 status=0000\nLAB_D: reap pid=8 status=0000\nLAB_D: reap pid=9 status=0000\nLAB_D: reap pid=10 status=0000\nLAB_D: reap pid=6 status=0000\nCOMPILE_OK:0\nLAB_D: reap pid=11 status=0000\n[/usr/root]#",
+      "vga": "[/usr/root]# /tmp/practice; echo RUN_DONE:$?\nLAB_D: reap pid=13 status=0700\nLAB_D status=0700\nLAB_D=PASS\nLAB_D: reap pid=12 status=0000\nRUN_DONE:0\nLAB_D: reap pid=14 status=0000\n[/usr/root]#\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "before": {
+        "lab_d_reaped": 8
+      },
+      "after": {
+        "lab_d_reaped": 11
+      },
+      "passed": true
+    }
+  ]
+}

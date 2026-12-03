@@ -1,0 +1,4 @@
+{"starter":[],"solution":[
+  {"path":"init/main.c","before":"static long memory_end = 0;","after":"volatile unsigned long lab_a_ready = 0;\nstatic long memory_end = 0;"},
+  {"path":"init/main.c","before":"\tfloppy_init();\n\tsti();","after":"\tfloppy_init();\n\tlab_a_ready = 1;\n\tprintk(\"LAB_A: initialized mem=%ld\\n\\r\", memory_end);\n\tsti();"}
+]}

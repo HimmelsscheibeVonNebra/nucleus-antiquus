@@ -48,10 +48,12 @@ def ensure_image():
 class Qemu:
     """headless QEMU in docker: monitor·gdbstub 포트를 호스트로 매핑."""
 
-    def __init__(self, extra_args=()):
+    def __init__(self, extra_args=(), kernel=None, root_image=None):
         ensure_image()
         self.mon = free_port()
         self.gdb = free_port()
+        kernel = Path(kernel or ROOT / "lab/Image").resolve().relative_to(ROOT)
+        root_image = Path(root_image or ROOT / "lab/hdc-0.11.img").resolve().relative_to(ROOT)
         args = ["docker", "run", "-d", "--rm",
                 "-v", f"{ROOT}:/work", "-w", "/work",
                 "-p", f"127.0.0.1:{self.mon}:{MON_PORT}",
@@ -59,8 +61,8 @@ class Qemu:
                 IMAGE, "qemu-system-i386",
                 "-accel", "tcg", "-m", "16M", "-boot", "a",
                 "-display", "none",
-                "-drive", "file=lab/Image,format=raw,if=floppy",
-                "-drive", "file=lab/hdc-0.11.img,format=raw,if=ide",
+                "-drive", f"file={kernel.as_posix()},format=raw,if=floppy",
+                "-drive", f"file={root_image.as_posix()},format=raw,if=ide",
                 "-nic", "none", "-snapshot",
                 "-monitor", f"tcp:0.0.0.0:{MON_PORT},server,nowait",
                 *extra_args]

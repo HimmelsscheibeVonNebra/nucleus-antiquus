@@ -5,11 +5,12 @@ Thumbs.db
 # LibreOffice 잠금 파일
 .~lock.*#
 
-# 슬라이드 빌드 중간물. 결과물은 output/*.odp 에 있다
+# 슬라이드 빌드 중간물. 결과물은 output/*.pptx 에 있다
 .slide-build/
 
 # 부팅 검증 부산물. build/boot.png 와 build/build.log 는 문서가 참조하므로 커밋한다
 build/boot.ppm
+build/practices/
 *.sock
 
 # lab/ 재빌드 중간 산출물.
@@ -24,3 +25,6 @@ lab/.gdb_history
 # Python
 __pycache__/
 *.pyc
+# v86 웹 러너 — 생성물(scripts/gen_web_sessions.py · lab/Image 패딩으로 재생성)
+web/images/
+web/sessions.json

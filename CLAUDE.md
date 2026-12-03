@@ -10,6 +10,7 @@
 
 ## 과정 구조
 
-- 15회차, 회당 120분, 이론+실습 통합. 회차 구성과 슬라이드 계획은 `materials/course-plan.md`를 따른다.
+- 27회차(이론·종합 20 + 부별 프로젝트 실습 7), 회당 120분. 현재 편성은 `materials/practice-plan.md`, 원천 설계는 `materials/course-plan.md`를 따른다.
+- 부별 실습은 `projects/`의 시작본·참고 수정·사용자 예제와 `scripts/practice.py`로 재현한다. 커널 빌드는 `build/practices/` 사본에서 수행하며 기존 `lab/`을 직접 변경하지 않는다.
 - 읽기 기준 소스는 `src/`(Kernel.org 원본), 실행·수정본은 `lab/`. 둘을 혼동하지 않고 슬라이드 인용은 `src/` 줄 번호를 쓴다.
 - 자료 언어는 한국어, 코드·식별자·파일명은 원문.

@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 import uno
+import deckkit as K
 from com.sun.star.beans import PropertyValue
 from com.sun.star.connection import NoConnectException
 
@@ -26,7 +27,7 @@ LINE = 0x2A4653
 FONT = "Noto Sans CJK KR"
 STAGES = ["질문", "지도", "배경", "코드", "상태도", "비교", "시연", "정답", "확인", "정리"]
 TOTAL = 48
-SESSION = "01/15"
+SESSION = "01/27"
 SLUG = "01-overview"
 FOOTER = f"Linux 0.11 커널 강좌 · {SESSION} · {SLUG}"
 CAPTURES = ROOT / "materials/01-overview/captures"
@@ -272,47 +273,12 @@ def question_slide(d):
 
 
 def roadmap_slide(d):
-    p = d.slide("과정 로드맵 — 오늘의 위치", None,
-                "첫 회차 — 완료 표시 없음 · 회차가 지날수록 이 지도가 채워진다 (공통 규격 §2)")
-    d.text(p, 1100, 3880, 31500, 700,
-           "15회차 · 7개 파트 — 오늘은 파트 A «입문·부팅»의 첫 회차", 14, TEAL, True)
-    box_w, box_gap, part_gap = 1850, 160, 1300
-
-    def draw_row(parts, y, start_no):
-        widths = [n * box_w + (n - 1) * box_gap for _, n in parts]
-        total = sum(widths) + part_gap * (len(parts) - 1)
-        x = 1100 + (31500 - total) // 2
-        no = start_no
-        for (label, n), w in zip(parts, widths):
-            d.outline(p, x - 220, y - 520, w + 440, 1220 + 520 + 220, LINE, 60)
-            d.text(p, x, y - 460, w + 700, 420, label, 12, TEAL, True)
-            bx = x
-            for _ in range(n):
-                if no == 1:
-                    d.shape(p, bx, y, box_w, 1200, ORANGE)
-                    d.outline(p, bx, y, box_w, 1200, PAPER, 150)
-                    d.text(p, bx, y + 160, box_w, 520, f"{no:02d}", 20, INK, True)
-                    d.text(p, bx, y + 740, box_w, 380, "오늘", 11, INK, True)
-                else:
-                    d.outline(p, bx, y, box_w, 1200, MUTED, 60)
-                    d.text(p, bx, y + 360, box_w, 520, f"{no:02d}", 18, MUTED)
-                bx += box_w + box_gap
-                no += 1
-            x += w + part_gap
-        return x
-
-    draw_row([("A «입문·부팅»", 3), ("B «실행의 길»", 3),
-              ("C «메모리»", 2), ("D «프로그램의 일생»", 2)], 5150, 1)
-    draw_row([("E «파일·저장»", 2), ("F «터미널»", 1), ("G «종합·실습»", 2)], 8900, 11)
-    d.text(p, 1100, 6750, 23000, 1200,
-           "셸이 나오기 전에 누가 실행되는가 —\nBIOS부터 셸까지 전체 경로를 한 번에 통과하는 첫 회차", 16, ORANGE, True)
-    d.text(p, 1100, 11100, 31500, 3400,
-           "01 → 02   오늘: 부팅 전체 경로와 PE·PG·CPL·iret 프레임을 처음 만났다\n"
-           "다음 회차 «x86 보호 모드와 소스 읽기 도구» — 선택자 하나가 어떻게 주소가 되는가,\n"
-           "보호 모드를 GDB로 확대해 본다", 15, PAPER)
-    d.text(p, 15800, 15600, 3600, 600, "■ 완료", 12, TEAL, True)
-    d.text(p, 19400, 15600, 3600, 600, "▶ 오늘", 12, ORANGE, True)
-    d.text(p, 23000, 15600, 9600, 600, "□ 이후 · Linux 0.11 커널 강좌", 12, MUTED)
+    d.S = dict(no="01", done=0, part_no="A", part="«입문·부팅»",
+               today_line="BIOS부터 셸까지 전체 경로를 한 번에 통과하는 첫 회차",
+               next_lines=["01 → 02   보호 모드와 GDB로 실행 상태를 확대한다",
+                           "04 A 실습에서 부팅 체크포인트를 직접 추가한다",
+                           "27회차 = 기존 이론·종합 20회 + 부별 프로젝트 실습 7회"])
+    K.roadmap_slide(d)
 
 
 def structure_slide(d):
@@ -660,7 +626,7 @@ def populate(d):
     d.banner(p, "task 0과 PID 1은 별개 흐름이다 — init 자신은 셸로 교체되지 않는다.", y=15800, size=14)
 
     p = d.slide("fd와 open 접근 모드", S_CMP,
-                "fd = file descriptor / tty는 터미널 장치 / 나머지 open 플래그는 12회차 범위")
+                "fd = file descriptor / tty는 터미널 장치 / 나머지 open 플래그는 15회차 범위")
     d.code_panel(p, "src/include/fcntl.h", 7, 10, 1100, 4400, 12200, 3200, size=14)
     d.table(p, 14200, 4400, [1700, 5300, 8500], [
         ["fd", "연결 (관례)", "init의 연결 (main.c:172-175)"],
