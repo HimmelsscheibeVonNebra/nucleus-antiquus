@@ -12,6 +12,14 @@ let emulator = null;
 let sessions = [];
 let current = null;
 
+// 계획 문서에서 온 텍스트의 간단 마크다운 — `코드`와 **강조**만 지원
+function md(text) {
+  return String(text)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
 // ── 회차 탭 & 설명 패널 ─────────────────────────────────────
 async function loadSessions() {
   sessions = await (await fetch("sessions.json")).json();
@@ -32,14 +40,14 @@ function select(s, btn) {
   const missions = s.missions
     .map((m) => `<div class="mission"><button data-cmd="${m.cmd.replace(/"/g, "&quot;")}">${m.label}</button><span class="note">${m.note}</span></div>`)
     .join("");
-  const goals = (s.goals || []).map((g) => `<li>${g}</li>`).join("");
+  const goals = (s.goals || []).map((g) => `<li>${md(g)}</li>`).join("");
   const sources = (s.sources || []).map((g) => `<li><code>${g}</code></li>`).join("");
   const goalBlock = goals ? `<h3>학습 목표</h3><ol>${goals}</ol>` : "";
   const sourceBlock = sources ? `<h3>읽는 소스 (src/ 원본)</h3><ul>${sources}</ul>` : "";
   $("panel").innerHTML = `
     <p class="part">파트 ${s.part} · ${s.no}/${s.total} · 슬라이드 덱 output/${s.slug}.pptx</p>
     <h2>${s.title}</h2>
-    <p class="q">핵심 질문 — ${s.question}</p>
+    <p class="q">핵심 질문 — ${md(s.question)}</p>
     <h3>오늘의 경로</h3>
     <p><code>${s.path}</code></p>
     ${goalBlock}
@@ -48,7 +56,7 @@ function select(s, btn) {
     <p class="note">버튼을 누르면 명령이 게스트 셸로 전송됩니다(부팅 후 프롬프트 <code>#</code>에서). 직접 타이핑해도 됩니다.</p>
     ${sourceBlock}
     <h3>이 회차와 웹 실행기</h3>
-    <p class="note">${s.webnote}</p>`;
+    <p class="note">${md(s.webnote)}</p>`;
   for (const b of $("panel").querySelectorAll(".mission button"))
     b.onclick = () => sendText(b.dataset.cmd + "\n");
 }

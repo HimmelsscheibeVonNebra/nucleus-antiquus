@@ -173,14 +173,15 @@ def parse_plan(tno):
     text = matches[0].read_text()
     q = (re.search(r"핵심 질문\*\*[^:\n]*:\s*(.+)", text)
          or re.search(r"핵심 질문:\s*(.+)", text))
-    question = q.group(1).strip().strip("*").strip("`").strip() if q else ""
+    # 백틱은 그대로 둔다 — app.js의 md()가 <code>로 렌더링한다.
+    question = q.group(1).strip().strip("*").strip() if q else ""
     if not question:
         # 재편성판 계획 형식: "**핵심 질문** (원문 그대로, …)" 다음 첫 비어 있지 않은 줄
         m = re.search(r"핵심 질문\*\*[^\n]*\n+([^\n]+)", text)
         if m:
             line = m.group(1).strip()
             if line and not line.startswith(("|", "#", "-")):
-                question = line.strip("*`").strip()
+                question = line.strip("*").strip()
     sec1 = text.split("## 1.")[1].split("## 2.")[0] if "## 1." in text else ""
     goals = [m.group(1).strip() for m in re.finditer(r"^\s*\d+\.\s+(.+)$", sec1, re.M)]
     goals = [g for g in goals if len(g) > 8][:4]
